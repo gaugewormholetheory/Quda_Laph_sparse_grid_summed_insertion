@@ -258,7 +258,7 @@ void PerambulatorHandler::setInfo(const GaugeConfigurationInfo& gaugeinfo,
                                   const QuarkSmearingInfo& quarksmear,
                                   const QuarkActionInfo& quark,
                                   const RandomSparseGrid& rsgrid,
-											 const InsertionInfo& insinfo,
+				  const InsertionInfo& insinfo,
                                   const std::map<PerambulatorHandler::PerambulatorType, FileListInfo>& pmap,
                                   const string& smeared_quark_filestub,
                                   bool upper_spin_components_only,
@@ -273,7 +273,7 @@ void PerambulatorHandler::set_info(const GaugeConfigurationInfo& gaugeinfo,
                                    const GluonSmearingInfo& gluonsmear,
                                    const QuarkSmearingInfo& quarksmear,
                                    const QuarkActionInfo& quark,
-											  const RandomSparseGrid& rsgrid,
+				   const RandomSparseGrid& rsgrid,
                                    const std::map<PerambulatorHandler::PerambulatorType, FileListInfo>& pmap,
                                    const string& smeared_quark_filestub,
                                    bool upper_spin_components_only,
@@ -1390,7 +1390,7 @@ void PerambulatorHandler::computePerambulatorsMS(int src_time, int tmin, int tma
 	       // sparse grid output to file
 			 if (((*pmapPtr).count(PerambulatorHandler::PerambulatorType::PERAMBULATOR_LEFT_SPARSE_GRID)==1)&&!done_sg) {
 		bulova.reset(); bulova.start();
-                gridProject (doneList, sinkBatchDoneInds, nSinks, minTime, maxTime, Textent, print_coeffs, DHputPtrSparseGrid);
+                gridProject (doneList, sinkBatchDoneInds, nSinks, minTime, maxTime, Textent, print_coeffs, sgHandler->getGrid(), DHputPtrSparseGrid);
 					 bulova.stop();
 					 double otime=bulova.getTimeInSeconds();
 					 printLaph(make_str(" * Output of this batch to sparse grid file took ",otime," seconds"));
@@ -1399,7 +1399,7 @@ void PerambulatorHandler::computePerambulatorsMS(int src_time, int tmin, int tma
           // sparse grid right insertion output to file
           if (((*pmapPtr).count(PerambulatorHandler::PerambulatorType::PERAMBULATOR_LEFT_SPARSE_GRID_RIGHT_INSERTION)==1)&&!done_sgrins) {
 		bulova.reset(); bulova.start();
-                gridProject (doneList, sinkBatchDoneInds, nSinks, minTime, maxTime, Textent, print_coeffs, DHputPtrSparseGridRightInsertion);
+                gridProject (doneList, sinkBatchDoneInds, nSinks, minTime, maxTime, Textent, print_coeffs, sgrinsHandler->getGrid(), DHputPtrSparseGridRightInsertion);
 					 bulova.stop();
 					 double otime=bulova.getTimeInSeconds();
 					 printLaph(make_str(" * Output of this batch to sparse grid file took ",otime," seconds"));
@@ -1563,7 +1563,7 @@ void PerambulatorHandler::computePerambulatorsMS(int src_time, int tmin, int tma
                // sparse grid summed insertion output to file
                 if (((*pmapPtr).count(PerambulatorHandler::PerambulatorType::PERAMBULATOR_LEFT_SPARSE_GRID_SUMMED_INSERTION)==1)&&!done_sgsumins) {
                    	bulova.reset(); bulova.start();
-			gridProject (doneList, sinkBatchDoneInds, nSinks, minTime, maxTime, Textent, print_coeffs, DHputPtrSparseGridSummedInsertion);
+			gridProject (doneList, sinkBatchDoneInds, nSinks, minTime, maxTime, Textent, print_coeffs, sgsinsHandler->getGrid(), DHputPtrSparseGridSummedInsertion);
 					    bulova.stop();
 					    double otime=bulova.getTimeInSeconds();
 					    printLaph(make_str("   Output of this batch to sparse grid insertion file took ",otime," seconds"));
@@ -1780,7 +1780,7 @@ void PerambulatorHandler::computePerambulatorsSS(int src_time, int tmin, int tma
 			 // sparse grid output to file
 			 if (((*pmapPtr).count(PerambulatorHandler::PerambulatorType::PERAMBULATOR_LEFT_SPARSE_GRID)==1)&&!done_sg) {
        				 bulova.reset(); bulova.start();
-				 gridProject (sinkList, sinkBatchInds, nSinks, minTime, maxTime, Textent, print_coeffs, DHputPtrSparseGrid);
+				 gridProject (sinkList, sinkBatchInds, nSinks, minTime, maxTime, Textent, print_coeffs, sgHandler->getGrid(), DHputPtrSparseGrid);
 				 bulova.stop();
 				 double otime=bulova.getTimeInSeconds();
 				 printLaph(make_str(" * Output of this batch to sparse grid file took ",otime," seconds"));
@@ -1789,7 +1789,7 @@ void PerambulatorHandler::computePerambulatorsSS(int src_time, int tmin, int tma
 			 // sparse grid right insertion output to file
 			 if (((*pmapPtr).count(PerambulatorHandler::PerambulatorType::PERAMBULATOR_LEFT_SPARSE_GRID_RIGHT_INSERTION)==1)&&!done_sgrins) {
 				 bulova.reset(); bulova.start();
-				 gridProject (sinkList, sinkBatchInds, nSinks, minTime, maxTime, Textent, print_coeffs, DHputPtrSparseGridRightInsertion);
+				 gridProject (sinkList, sinkBatchInds, nSinks, minTime, maxTime, Textent, print_coeffs, sgrinsHandler->getGrid(), DHputPtrSparseGridRightInsertion);
 				 bulova.stop();
 				 double otime=bulova.getTimeInSeconds();
 				 printLaph(make_str(" * Output of this batch to sparse grid file took ",otime," seconds"));
@@ -1949,7 +1949,7 @@ void PerambulatorHandler::computePerambulatorsSS(int src_time, int tmin, int tma
 	        // carry out projections
                          if (((*pmapPtr).count(PerambulatorHandler::PerambulatorType::PERAMBULATOR_LEFT_SPARSE_GRID_SUMMED_INSERTION)==1)&&!done_sgsumins) {
                    		 bulova.reset(); bulova.start();
-                                 gridProject (sinkList, sinkBatchIndstwo, iSinkBatchtwo, minTime, maxTime, Textent, print_coeffs, DHputPtrSparseGridSummedInsertion);
+                                 gridProject (sinkList, sinkBatchIndstwo, iSinkBatchtwo, minTime, maxTime, Textent, print_coeffs, sgsinsHandler->getGrid(), DHputPtrSparseGridSummedInsertion);
                                  bulova.stop();
                                  double otime=bulova.getTimeInSeconds();
                                  printLaph(make_str("   Output of this batch to sparse grid insertion file took ",otime," seconds"));
@@ -2116,10 +2116,10 @@ void PerambulatorHandler::scale_by_ins_times_coord(LattField& field,const std::v
 
 template <typename H>
 void PerambulatorHandler::gridProject (const vector<void*>& _doneList, const vector<int>&  _sinkBatchDoneInds, int _nSinks, int _minTime, int _maxTime, int _Textent, 
-		bool _print_coeffs, DataPutHandlerMF<H,PerambulatorHandler::FileKey,PerambulatorHandler::RecordKey,PerambulatorHandler::DataType>* _DHputPtr){
+		bool _print_coeffs, const RandomSparseGrid& grid, DataPutHandlerMF<H,PerambulatorHandler::FileKey,PerambulatorHandler::RecordKey,PerambulatorHandler::DataType>* _DHputPtr){
  int nColor = 3; 
- int nGridPoints = sgHandler->getGrid().getNGridPoints(); // not necessary to implement sginsHandler version, since the are based on the same RandomSparseGridInfo
- vector<vector<int>> offsets; sgHandler->getGrid().generateOffsets(offsets); 
+ int nGridPoints = grid.getNGridPoints(); // not necessary to implement sginsHandler version, since the are based on the same RandomSparseGridInfo
+ vector<vector<int>> offsets; grid.generateOffsets(offsets); 
  printLaph("   Outputting to sparse grid file"); 
  for (int iSink=0; iSink<_nSinks; ++iSink) {
 	 const char* field_start=reinterpret_cast<char*>(_doneList[iSink]);
@@ -2131,7 +2131,7 @@ void PerambulatorHandler::gridProject (const vector<void*>& _doneList, const vec
 	 for (int tind=_minTime;tind<=_maxTime;tind++){
 		 int t = (tind+_Textent)%_Textent; 
 		 const auto& local_offsets =  
-				 (*sgHandler).getGrid().getLocalGridPoints(offsets[t],t);
+				 grid.getLocalGridPoints(offsets[t],t);
 		 vector<dcmplx> all_spin_quark_sink(nColor*nGridPoints*Nspin,0.0);
 		 for (const auto& offset : local_offsets) { 
 			 size_t local_offset=site_bytes*offset.local_offset;
@@ -2568,6 +2568,46 @@ void PerambulatorHandler::mergeDataSummedInsertion(const FileListInfo& input_fil
                         DHget.removeData(*it,*rt);}}
 }
 
+void PerambulatorHandler::mergeDataLeftInsertion(const FileListInfo& input_files)
+{
+        if (!sinsHandler){
+                errorLaph("Cannot mergeDataLeftInsertion in PerambulatorHandler: no insertion specified");}
+        if (!isInfoSet()){
+                errorLaph("Cannot mergeData in PerambulatorHandler unless info is set");}
+        if (mode!=Merge){
+                errorLaph("Cannot mergeData in PerambulatorHandler unless in merge mode");}
+        DataGetHandlerMF<InsertionHandler,FileKey,RecordKey,DataType> DHget(
+                        *linsHandler,input_files,"Laph--InsertionQuarkPeramb","PerambulatorHandlerDataFile");
+        set<FileKey> fkeys(DHget.getFileKeys());
+        for (set<FileKey>::iterator it=fkeys.begin();it!=fkeys.end();++it){
+                DHputPtrLeftInsertion->open(*it);
+                set<RecordKey> rkeys(DHget.getKeys(*it));
+                for (set<RecordKey>::iterator rt=rkeys.begin();rt!=rkeys.end();++rt){
+                        const DataType& buff=DHget.getData(*it,*rt);
+                        DHputPtrLeftInsertion->putData(*rt,buff);
+                        DHget.removeData(*it,*rt);}}
+}
+
+void PerambulatorHandler::mergeDataRightInsertion(const FileListInfo& input_files)
+{
+        if (!sinsHandler){
+                errorLaph("Cannot mergeDataRightInsertion in PerambulatorHandler: no insertion specified");}
+        if (!isInfoSet()){
+                errorLaph("Cannot mergeData in PerambulatorHandler unless info is set");}
+        if (mode!=Merge){
+                errorLaph("Cannot mergeData in PerambulatorHandler unless in merge mode");}
+        DataGetHandlerMF<InsertionHandler,FileKey,RecordKey,DataType> DHget(
+                        *rinsHandler,input_files,"Laph--InsertionQuarkPeramb","PerambulatorHandlerDataFile");
+        set<FileKey> fkeys(DHget.getFileKeys());
+        for (set<FileKey>::iterator it=fkeys.begin();it!=fkeys.end();++it){
+                DHputPtrRightInsertion->open(*it);
+                set<RecordKey> rkeys(DHget.getKeys(*it));
+                for (set<RecordKey>::iterator rt=rkeys.begin();rt!=rkeys.end();++rt){
+                        const DataType& buff=DHget.getData(*it,*rt);
+                        DHputPtrRightInsertion->putData(*rt,buff);
+                        DHget.removeData(*it,*rt);}}
+}
+
 void PerambulatorHandler::mergeDataSparseGridSummedInsertion(const FileListInfo& input_files)
 {
         if (!sgsinsHandler){
@@ -2587,6 +2627,27 @@ void PerambulatorHandler::mergeDataSparseGridSummedInsertion(const FileListInfo&
                         DHputPtrSparseGridSummedInsertion->putData(*rt,buff);
                         DHget.removeData(*it,*rt);}}
 }
+
+void PerambulatorHandler::mergeDataSparseGridRightInsertion(const FileListInfo& input_files)
+{
+        if (!sgsinsHandler){
+                errorLaph("Cannot mergeDataSparseGridRightInsertion in PerambulatorHandler: no sparse grid projected insertion specified");}
+        if (!isInfoSet()){
+                errorLaph("Cannot mergeData in PerambulatorHandler unless info is set");}
+        if (mode!=Merge){
+                errorLaph("Cannot mergeData in PerambulatorHandler unless in merge mode");}
+        DataGetHandlerMF<SparseGridInsertionHandler,FileKey,RecordKey,DataType> DHget(
+                        *sgrinsHandler,input_files,"Laph--SGInsQuarkPeramb","PerambulatorHandlerSparseGridDataFile");
+        set<FileKey> fkeys(DHget.getFileKeys());
+        for (set<FileKey>::iterator it=fkeys.begin();it!=fkeys.end();++it){
+                DHputPtrSparseGridRightInsertion->open(*it);
+                set<RecordKey> rkeys(DHget.getKeys(*it));
+                for (set<RecordKey>::iterator rt=rkeys.begin();rt!=rkeys.end();++rt){
+                        const DataType& buff=DHget.getData(*it,*rt);
+                        DHputPtrSparseGridRightInsertion->putData(*rt,buff);
+                        DHget.removeData(*it,*rt);}}
+}
+
         // check data
    
 void PerambulatorHandler::setChecks(const XMLHandler& xmlin)
@@ -3031,7 +3092,7 @@ bool InsertionHandler::checkHeader(XMLHandler& xmlin, int suffix)
  uint numspin;
  xmlread(xmlr,"NumSpinComponents", numspin, "InsertionHandler");
  string type;
- xmlread(xmlr,"PerambulatorHandler", type, "InsertionHandler");
+ xmlread(xmlr,"PerambulatorType", type, "InsertionHandler");
  QuarkActionInfo qaction_check(xmlr);
  InsertionInfo insertion_check(xmlr);  
  try {

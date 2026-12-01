@@ -581,159 +581,115 @@ void doLaphCheckPerambulators(XMLHandler& xmltask)
 // *                                                                                       *
 // *****************************************************************************************
 
+
 void doLaphMergePerambulators(XMLHandler& xmltask)
 {
-	if (xml_tag_count(xmltask,"QuarkPerambulatorInfo")!=1){
-		errorLaph("Must have one <QuarkPerambulatorInfo> tag");}
-	XMLHandler xmlr(xmltask,"QuarkPerambulatorInfo");
-	GaugeConfigurationInfo gaugeinfo(xmlr);
-	GluonSmearingInfo gSmear(xmlr);
-	QuarkSmearingInfo qSmear(xmlr);
-	QuarkActionInfo quark(xmlr);
+ if (xml_tag_count(xmltask,"QuarkPerambulatorInfo")!=1){
+    errorLaph("Must have one <QuarkPerambulatorInfo> tag");}
+ XMLHandler xmlr(xmltask,"QuarkPerambulatorInfo");
+ GaugeConfigurationInfo gaugeinfo(xmlr);
+ GluonSmearingInfo gSmear(xmlr);
+ QuarkSmearingInfo qSmear(xmlr);
+ QuarkActionInfo quark(xmlr);
 
-	std::map<PerambulatorHandler::PerambulatorType, FileListInfo> Perambulators;
-	std::map<PerambulatorHandler::PerambulatorType, std::list<FileListInfo> > InputPerambulators;
-	bool sparse_grid_type = false;
- 	bool insertion_type = false;
- 	bool sparse_grid_insertion_type = false;
- 	if (xml_tag_count(xmlr,"Perambulators")!=1){
-	 	errorLaph("Exactly one <Perambulators> list needs to be specified.");}
- 	XMLHandler xml_per(xmlr,"Perambulators");
- 	std::list<XMLHandler> entries = xml_per.find_among_children("Perambulator");
- 	if (entries.empty()){
-     	errorLaph("The <Perambulators> list must contain at least one <Perambulator> specifying a type.");}
- 	for (XMLHandler& entry : entries){
-		std::string type_name;
-	 	xmlread(entry,"Type",type_name,"Perambulator");
-     	PerambulatorHandler::PerambulatorType perambulator_type
-         	= PerambulatorHandler::toPerambulatorType(type_name);
-     	if (perambulator_type == PerambulatorHandler::PERAMBULATOR_INVALID_ENUM){
-      	 	errorLaph("Unknown perambulator type: '" + type_name + "' was provided");}
-   	 	FileListInfo files_entry(entry);
-   	 	if (!Perambulators.emplace(perambulator_type,files_entry).second){
-    	 	errorLaph("The provided perambulator types need to be unique.");}
-		XMLHandler entry_in(entry,"InputFileListInfos");
-		std::list<XMLHandler> entry_infs = entry_in.find_among_children("FileListInfo");
-		list<FileListInfo> infs;
-		for (list<XMLHandler>::iterator it=entry_infs.begin();it!=entry_infs.end();++it)
-                 infs.push_back(FileListInfo(*it));
-		if (!InputPerambulators.emplace(perambulator_type,infs).second){
-    	 	errorLaph("The provided perambulator types need to be unique.");}
- 	}
- 	if (Perambulators.count(PerambulatorHandler::PerambulatorType::PERAMBULATOR_LEFT_SPARSE_GRID)){
-	 	if (xml_tag_count(xmlr,"RandomSparseGridInfo")!=1)
-	 	 	errorLaph("If perambulators of sparse grid type were chosen, input must include RandomSparseGridInfo.");
-	 	sparse_grid_type = true;
- 	}
- 	if (Perambulators.count(PerambulatorHandler::PerambulatorType::PERAMBULATOR_LEFT_INSERTION)||
- 		Perambulators.count(PerambulatorHandler::PerambulatorType::PERAMBULATOR_RIGHT_INSERTION)||
-		Perambulators.count(PerambulatorHandler::PerambulatorType::PERAMBULATOR_SUMMED_INSERTION)){
-	 	if (xml_tag_count(xmlr,"InsertionInfo")!=1)
-	 	 	errorLaph("If perambulators of insertion type were chosen, input must include InsertionInfo.");
-	 	insertion_type = true;
- 	}
- 	if (Perambulators.count(PerambulatorHandler::PerambulatorType::PERAMBULATOR_LEFT_SPARSE_GRID_RIGHT_INSERTION)||
-		Perambulators.count(PerambulatorHandler::PerambulatorType::PERAMBULATOR_LEFT_SPARSE_GRID_SUMMED_INSERTION)){
-	 	if (xml_tag_count(xmlr,"InsertionInfo")!=1)
-	 	 	errorLaph("If perambulators of sparse grid insertion type were chosen, input must include RandomSparseGridInfo and InsertionInfo.");
-	 	sparse_grid_insertion_type = true;
- 	}
- 	if  ((Perambulators.count(PerambulatorHandler::PerambulatorType::PERAMBULATOR_RIGHT_INSERTION)||
- 		Perambulators.count(PerambulatorHandler::PerambulatorType::PERAMBULATOR_LEFT_SPARSE_GRID_RIGHT_INSERTION))&&
-		(Perambulators.count(PerambulatorHandler::PerambulatorType::PERAMBULATOR_STANDARD)||
-		Perambulators.count(PerambulatorHandler::PerambulatorType::PERAMBULATOR_LEFT_SPARSE_GRID)||
-		Perambulators.count(PerambulatorHandler::PerambulatorType::PERAMBULATOR_LEFT_INSERTION)||
-		Perambulators.count(PerambulatorHandler::PerambulatorType::PERAMBULATOR_SUMMED_INSERTION)||
-		Perambulators.count(PerambulatorHandler::PerambulatorType::PERAMBULATOR_LEFT_SPARSE_GRID_SUMMED_INSERTION))){
-	 	errorLaph("Only those types of perambulators may be selected whose computations are based on the same source."); 
- 	}
+ using PH = PerambulatorHandler;
+ std::map<PH::PerambulatorType, FileListInfo> Perambulators;
+ std::map<PH::PerambulatorType, std::list<FileListInfo> > InputPerambulators;
 
- 	InverterInfo invinfo(xmlr);
-	bool upper_spin_only=false;
-	if (xml_tag_count(xmlr,"UpperSpinComponentsOnly")>0){
-		upper_spin_only=true;}
-	PerambulatorHandler::Mode mode=PerambulatorHandler::Merge;
+ if (xml_tag_count(xmlr,"Perambulators")!=1){
+    errorLaph("Exactly one <Perambulators> list needs to be specified.");}
+ XMLHandler xml_per(xmlr,"Perambulators");
+ std::list<XMLHandler> entries = xml_per.find_among_children("Perambulator");
+ if (entries.empty()){
+    errorLaph("The <Perambulators> list must contain at least one <Perambulator>.");}
+ for (XMLHandler& entry : entries){
+    std::string type_name;
+    xmlread(entry,"Type",type_name,"Perambulator");
+    PH::PerambulatorType ptype=PH::toPerambulatorType(type_name);
+    if (ptype==PH::PERAMBULATOR_INVALID_ENUM){
+       errorLaph("Unknown perambulator type: '"+type_name+"' was provided");}
+    FileListInfo files_entry(entry);
+    if (!Perambulators.emplace(ptype,files_entry).second){
+       errorLaph("The provided perambulator types need to be unique.");}
+    if (xml_tag_count(entry,"InputFileListInfos")!=1){
+       errorLaph("Perambulator type '"+type_name+"' needs exactly one <InputFileListInfos> for merging.");}
+    XMLHandler entry_in(entry,"InputFileListInfos");
+    std::list<XMLHandler> entry_infs=entry_in.find_among_children("FileListInfo");
+    if (entry_infs.empty()){
+       errorLaph("<InputFileListInfos> for type '"+type_name+"' contains no <FileListInfo>.");}
+    std::list<FileListInfo> infs;
+    for (std::list<XMLHandler>::iterator it=entry_infs.begin();it!=entry_infs.end();++it){
+       infs.push_back(FileListInfo(*it));}
+    InputPerambulators.emplace(ptype,infs);}
 
-	printLaph("\n");
-	printLaph(" ***********************************************************");
-	printLaph(" *                                                         *");
-	printLaph(" *   Laph Task: Merge the quark perambulators              *");
-	printLaph(" *                                                         *");
-	printLaph(" ***********************************************************\n");
-	printLaph(make_strf("\n%s\n",gaugeinfo.output()));
-	printLaph(make_strf("\n\nGluon Smearing:\n%s\n",gSmear.output()));
-	printLaph(make_strf("\n\nQuark Smearing:\n%s\n",qSmear.output()));
-	printLaph(make_str("\nQuarkAction:\n",quark.output()));
-	if (upper_spin_only){
-		printLaph("Only upper spin components used");}
-	else{
-		printLaph("All spin components used");}
+ auto has=[&](PH::PerambulatorType t){ return Perambulators.count(t)==1; };
+ const bool sg_type    = has(PH::PERAMBULATOR_LEFT_SPARSE_GRID);
+ const bool ins_type   = has(PH::PERAMBULATOR_LEFT_INSERTION) || has(PH::PERAMBULATOR_RIGHT_INSERTION)
+                      || has(PH::PERAMBULATOR_SUMMED_INSERTION);
+ const bool sgins_type = has(PH::PERAMBULATOR_LEFT_SPARSE_GRID_RIGHT_INSERTION)
+                      || has(PH::PERAMBULATOR_LEFT_SPARSE_GRID_SUMMED_INSERTION);
+ const bool need_sg  = sg_type  || sgins_type;
+ const bool need_ins = ins_type || sgins_type;
 
-	 // create handler
-	 PerambulatorHandler Q;
-	 InsertionInfo insertion;
-	 if ((sparse_grid_type)&&(!insertion_type)){
-	         XMLHandler xmlr_sg(xmlr,"RandomSparseGridInfo");
-	         RandomSparseGrid sGrid(xmlr_sg);
-	         printLaph(make_strf("\n\nSparse Grid:\n%s\n",sGrid.output()));
-	         Q.setInfo(gaugeinfo,gSmear,qSmear,quark,sGrid,Perambulators,
-	                       "",upper_spin_only,mode);
-	 }  else if ((!sparse_grid_type)&&(insertion_type)) {
-	         XMLHandler xmlr_ins(xmlr,"InsertionInfo");
-	         insertion = InsertionInfo(xmlr_ins);
-	         printLaph(make_strf("\n\nInsertion:\n%s\n",insertion.output()));
-	         Q.setInfo(gaugeinfo,gSmear,qSmear,quark,insertion,Perambulators,
-	                       "",upper_spin_only,mode);
-	 }  else if (sparse_grid_insertion_type) {
-	     XMLHandler xmlr_sg(xmlr,"RandomSparseGridInfo");
-	     RandomSparseGrid sGrid(xmlr_sg);
-         printLaph(make_strf("\n\nSparse Grid:\n%s\n",sGrid.output()));
-		 XMLHandler xmlr_ins(xmlr,"InsertionInfo");
-		 insertion = InsertionInfo(xmlr_ins);
-	     printLaph(make_strf("\n\nInsertion:\n%s\n",insertion.output()));
-	     Q.setInfo(gaugeinfo,gSmear,qSmear,quark,sGrid,insertion,Perambulators,
-	         "",upper_spin_only,mode);
-	 }  else {
-	         Q.setInfo(gaugeinfo,gSmear,qSmear,quark,Perambulators,"",
-        	                 upper_spin_only,mode);
-	 }
+ if (need_sg && xml_tag_count(xmlr,"RandomSparseGridInfo")!=1){
+    errorLaph("Sparse grid perambulator types require exactly one <RandomSparseGridInfo>.");}
+ if (need_ins && xml_tag_count(xmlr,"InsertionInfo")!=1){
+    errorLaph("Insertion perambulator types require exactly one <InsertionInfo>.");}
 
+ bool upper_spin_only=(xml_tag_count(xmlr,"UpperSpinComponentsOnly")>0);
+ PH::Mode mode=PH::Merge;
 
-	//Is this necessary here? 
-	// read the set of computations (time sources, src eigvec indices)
-	// as well as the batching parameters
-	//XMLHandler xmlchk(xmltask,"CheckSet");
-	//Q.setChecks(xmlchk);
+ printLaph("\n");
+ printLaph(" ***********************************************************");
+ printLaph(" *                                                         *");
+ printLaph(" *   Laph Task: Merge the quark perambulators              *");
+ printLaph(" *                                                         *");
+ printLaph(" ***********************************************************\n");
+ printLaph(make_strf("\n%s\n",gaugeinfo.output()));
+ printLaph(make_strf("\n\nGluon Smearing:\n%s\n",gSmear.output()));
+ printLaph(make_strf("\n\nQuark Smearing:\n%s\n",qSmear.output()));
+ printLaph(make_str("\nQuarkAction:\n",quark.output()));
+ printLaph(upper_spin_only ? "Only upper spin components used" : "All spin components used");
 
-	StopWatch outer; outer.start();
-	auto found_std = InputPerambulators.find(PerambulatorHandler::PerambulatorType::PERAMBULATOR_STANDARD);
-	if (found_std != InputPerambulators.end()){	
-   		for (auto& fl : found_std->second) Q.mergeData(fl);}
-	auto found_sg = InputPerambulators.find(PerambulatorHandler::PerambulatorType::PERAMBULATOR_LEFT_SPARSE_GRID);
-	if (found_sg != InputPerambulators.end()){	
-   		for (auto& fl : found_sg->second) Q.mergeDataSparseGrid(fl);}
-	auto found_sins = InputPerambulators.find(PerambulatorHandler::PerambulatorType::PERAMBULATOR_SUMMED_INSERTION);
-	if (found_sins != InputPerambulators.end()){	
-   		for (auto& fl : found_sins->second) Q.mergeDataSummedInsertion(fl);}
-	auto found_lins = InputPerambulators.find(PerambulatorHandler::PerambulatorType::PERAMBULATOR_LEFT_INSERTION);
-	if (found_lins != InputPerambulators.end()){	
-   		for (auto& fl : found_lins->second) Q.mergeDataSummedInsertion(fl);}
-	auto found_rins = InputPerambulators.find(PerambulatorHandler::PerambulatorType::PERAMBULATOR_RIGHT_INSERTION);
-	if (found_rins != InputPerambulators.end()){	
-   		for (auto& fl : found_rins->second) Q.mergeDataSummedInsertion(fl);}
-	auto found_sgsins = InputPerambulators.find(PerambulatorHandler::PerambulatorType::PERAMBULATOR_LEFT_SPARSE_GRID_SUMMED_INSERTION);
-	if (found_sgsins != InputPerambulators.end()){	
-   		for (auto& fl : found_sgsins->second) Q.mergeDataSparseGridSummedInsertion(fl);}
-	auto found_sgrins = InputPerambulators.find(PerambulatorHandler::PerambulatorType::PERAMBULATOR_LEFT_SPARSE_GRID_RIGHT_INSERTION);
-	if (found_sgrins != InputPerambulators.end()){	
-   		for (auto& fl : found_sgrins->second) Q.mergeDataSparseGridSummedInsertion(fl);}
+ // objects the handler keeps references to: declare BEFORE Q so they are destroyed AFTER it
+ std::unique_ptr<RandomSparseGrid> sGridPtr;
+ InsertionInfo insertion;
+ if (need_sg){
+    XMLHandler xmlr_sg(xmlr,"RandomSparseGridInfo");
+    sGridPtr.reset(new RandomSparseGrid(xmlr_sg));
+    printLaph(make_strf("\nSparse Grid:\n%s\n",sGridPtr->output()));}
+ if (need_ins){
+    XMLHandler xmlr_ins(xmlr,"InsertionInfo");
+    insertion=InsertionInfo(xmlr_ins);
+    printLaph(make_strf("\nInsertion:\n%s\n",insertion.output()));}
 
-	outer.stop();
-	printLaph(make_strf("LAPH_MERGE_PERAMBULATORS: total time = %g secs",
-				outer.getTimeInSeconds()));
-	printLaph("LAPH_MERGE_PERAMBULATORS: ran successfully\n"); 
-} 
+ PerambulatorHandler Q;
+ if (need_sg && need_ins){
+    Q.setInfo(gaugeinfo,gSmear,qSmear,quark,*sGridPtr,insertion,Perambulators,"",upper_spin_only,mode);}
+ else if (need_sg){
+    Q.setInfo(gaugeinfo,gSmear,qSmear,quark,*sGridPtr,Perambulators,"",upper_spin_only,mode);}
+ else if (need_ins){
+    Q.setInfo(gaugeinfo,gSmear,qSmear,quark,insertion,Perambulators,"",upper_spin_only,mode);}
+ else{
+    Q.setInfo(gaugeinfo,gSmear,qSmear,quark,Perambulators,"",upper_spin_only,mode);}
 
+ StopWatch outer; outer.start();
+ auto mergeAll=[&](PH::PerambulatorType t, void (PH::*fn)(const FileListInfo&)){
+    auto f=InputPerambulators.find(t);
+    if (f!=InputPerambulators.end()){
+       for (const FileListInfo& fl : f->second) (Q.*fn)(fl);}};
+ mergeAll(PH::PERAMBULATOR_STANDARD,                          &PH::mergeData);
+ mergeAll(PH::PERAMBULATOR_LEFT_SPARSE_GRID,                  &PH::mergeDataSparseGrid);
+ mergeAll(PH::PERAMBULATOR_SUMMED_INSERTION,                  &PH::mergeDataSummedInsertion);
+ mergeAll(PH::PERAMBULATOR_LEFT_INSERTION,                    &PH::mergeDataLeftInsertion);
+ mergeAll(PH::PERAMBULATOR_RIGHT_INSERTION,                   &PH::mergeDataRightInsertion);
+ mergeAll(PH::PERAMBULATOR_LEFT_SPARSE_GRID_SUMMED_INSERTION, &PH::mergeDataSparseGridSummedInsertion);
+ mergeAll(PH::PERAMBULATOR_LEFT_SPARSE_GRID_RIGHT_INSERTION,  &PH::mergeDataSparseGridRightInsertion);
+ outer.stop();
+
+ printLaph(make_strf("LAPH_MERGE_PERAMBULATORS: total time = %g secs",outer.getTimeInSeconds()));
+ printLaph("LAPH_MERGE_PERAMBULATORS: ran successfully\n");
+}
 
 // *****************************************************************************
 }

@@ -569,7 +569,10 @@ class PerambulatorHandler {
    void mergeData(const FileListInfo& input_files);
    void mergeDataSparseGrid(const FileListInfo& input_files);
    void mergeDataSummedInsertion(const FileListInfo& input_files);
+   void mergeDataRightInsertion(const FileListInfo& input_files);
+   void mergeDataLeftInsertion(const FileListInfo& input_files);
    void mergeDataSparseGridSummedInsertion(const FileListInfo& input_files);
+   void mergeDataSparseGridRightInsertion(const FileListInfo& input_files);
    
         // check data
    void setChecks(const XMLHandler& xmlin);
@@ -680,7 +683,7 @@ class PerambulatorHandler {
 
    template <typename H>
    void gridProject (const std::vector<void*>& _doneList, const std::vector<int>& _sinkBatchDoneInds, int _nSinks, 
-		 int _minTime, int _maxTime, int _Textent, bool print_coeffs, DataPutHandlerMF<H,FileKey,RecordKey,DataType>* _DHputPtr);
+		 int _minTime, int _maxTime, int _Textent, bool print_coeffs, const RandomSparseGrid& grid, DataPutHandlerMF<H,FileKey,RecordKey,DataType>* _DHputPtr);
 	
    template <typename H>
    bool recordsDone(DataPutHandlerMF<H,FileKey,RecordKey,DataType>* dh,
