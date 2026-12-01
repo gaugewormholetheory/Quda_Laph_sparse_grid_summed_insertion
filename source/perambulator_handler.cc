@@ -314,38 +314,39 @@ void PerambulatorHandler::set_info(const GaugeConfigurationInfo& gaugeinfo,
  set_info(gaugeinfo,gluonsmear,quarksmear,quark,pmap,smeared_quark_filestub,
 		 upper_spin_components_only,gauge_str,in_mode);
 
- try{    
-	 insHandler = new InsertionHandler(gaugeinfo,gluonsmear,quarksmear,quark,insinfo,Nspin);
-    sginsHandler = nullptr;
-	 if ( pmap.count(PerambulatorHandler::PerambulatorType::PERAMBULATOR_SUMMED_INSERTION)==1){
-       fPtrSummedInsertion = new FileListInfo( pmap.at(PerambulatorHandler::PerambulatorType::PERAMBULATOR_SUMMED_INSERTION) );
+ try{  using PH = PerambulatorHandler; 
+	 if ( pmap.count(PH::PERAMBULATOR_SUMMED_INSERTION)==1){
+       sinsHandler = new InsertionHandler(gaugeinfo,gluonsmear,quarksmear,quark,insinfo,Nspin,PH::PERAMBULATOR_SUMMED_INSERTION); 
+       fPtrSummedInsertion = new FileListInfo( pmap.at(PH::PERAMBULATOR_SUMMED_INSERTION) );
 	    if ((mode==Compute)||(mode==Merge)){
 			 DHputPtrSummedInsertion=new DataPutHandlerMF<InsertionHandler,FileKey,RecordKey,DataType>(
-                       *insHandler,*fPtrSummedInsertion,"Laph--InsertionQuarkPeramb","PerambulatorHandlerDataFile");}
+                       *sinsHandler,*fPtrSummedInsertion,"Laph--InsertionQuarkPeramb","PerambulatorHandlerDataFile");}
        if ((mode==ReadOnly)||(mode==Check)){
           bool globalmode=(mode==ReadOnly); 
           DHgetPtrSummedInsertion=new DataGetHandlerMF<InsertionHandler,FileKey,RecordKey,DataType>(
-                       *insHandler,*fPtrSummedInsertion,"Laph--InsertionQuarkPeramb","PerambulatorHandlerDataFile",globalmode);}
+                       *sinsHandler,*fPtrSummedInsertion,"Laph--InsertionQuarkPeramb","PerambulatorHandlerDataFile",globalmode);}
        }  
-	 if ( pmap.count(PerambulatorHandler::PerambulatorType::PERAMBULATOR_LEFT_INSERTION)==1){
-       fPtrLeftInsertion = new FileListInfo( pmap.at(PerambulatorHandler::PerambulatorType::PERAMBULATOR_LEFT_INSERTION) );
+	 if ( pmap.count(PH::PERAMBULATOR_LEFT_INSERTION)==1){
+       linsHandler = new InsertionHandler(gaugeinfo,gluonsmear,quarksmear,quark,insinfo,Nspin,PH::PERAMBULATOR_LEFT_INSERTION);
+       fPtrLeftInsertion = new FileListInfo( pmap.at(PH::PERAMBULATOR_LEFT_INSERTION) );
 	    if ((mode==Compute)||(mode==Merge)){
 			 DHputPtrLeftInsertion=new DataPutHandlerMF<InsertionHandler,FileKey,RecordKey,DataType>(
-                       *insHandler,*fPtrLeftInsertion,"Laph--InsertionQuarkPeramb","PerambulatorHandlerDataFile");}
+                       *linsHandler,*fPtrLeftInsertion,"Laph--InsertionQuarkPeramb","PerambulatorHandlerDataFile");}
        if ((mode==ReadOnly)||(mode==Check)){
           bool globalmode=(mode==ReadOnly); 
           DHgetPtrLeftInsertion=new DataGetHandlerMF<InsertionHandler,FileKey,RecordKey,DataType>(
-                       *insHandler,*fPtrLeftInsertion,"Laph--InsertionQuarkPeramb","PerambulatorHandlerDataFile",globalmode);}
+                       *linsHandler,*fPtrLeftInsertion,"Laph--InsertionQuarkPeramb","PerambulatorHandlerDataFile",globalmode);}
        }
-	 if ( pmap.count(PerambulatorHandler::PerambulatorType::PERAMBULATOR_RIGHT_INSERTION)==1){
-       fPtrRightInsertion = new FileListInfo( pmap.at(PerambulatorHandler::PerambulatorType::PERAMBULATOR_RIGHT_INSERTION) );
+	 if ( pmap.count(PH::PERAMBULATOR_RIGHT_INSERTION)==1){
+       rinsHandler = new InsertionHandler(gaugeinfo,gluonsmear,quarksmear,quark,insinfo,Nspin,PH::PERAMBULATOR_RIGHT_INSERTION);
+       fPtrRightInsertion = new FileListInfo( pmap.at(PH::PERAMBULATOR_RIGHT_INSERTION) );
 	    if ((mode==Compute)||(mode==Merge)){
 			 DHputPtrRightInsertion=new DataPutHandlerMF<InsertionHandler,FileKey,RecordKey,DataType>(
-                       *insHandler,*fPtrRightInsertion,"Laph--InsertionQuarkPeramb","PerambulatorHandlerDataFile");}
+                       *rinsHandler,*fPtrRightInsertion,"Laph--InsertionQuarkPeramb","PerambulatorHandlerDataFile");}
        if ((mode==ReadOnly)||(mode==Check)){
           bool globalmode=(mode==ReadOnly); 
           DHgetPtrRightInsertion=new DataGetHandlerMF<InsertionHandler,FileKey,RecordKey,DataType>(
-                       *insHandler,*fPtrRightInsertion,"Laph--InsertionQuarkPeramb","PerambulatorHandlerDataFile",globalmode);}
+                       *rinsHandler,*fPtrRightInsertion,"Laph--InsertionQuarkPeramb","PerambulatorHandlerDataFile",globalmode);}
        }
  }
  catch(const std::exception& xp){
@@ -356,7 +357,7 @@ void PerambulatorHandler::set_info(const GaugeConfigurationInfo& gaugeinfo,
                                    const GluonSmearingInfo& gluonsmear,
                                    const QuarkSmearingInfo& quarksmear,
                                    const QuarkActionInfo& quark,
-											  const RandomSparseGrid& rsgrid,
+				   const RandomSparseGrid& rsgrid,
                                    const InsertionInfo& insinfo,
                                    const std::map<PerambulatorHandler::PerambulatorType, FileListInfo>& pmap,
                                    const string& smeared_quark_filestub,
@@ -366,12 +367,10 @@ void PerambulatorHandler::set_info(const GaugeConfigurationInfo& gaugeinfo,
  set_info(gaugeinfo,gluonsmear,quarksmear,quark,pmap,smeared_quark_filestub,
 		 upper_spin_components_only,gauge_str,in_mode);
  try{
-
-	 sgHandler = new SparseGridHandler(gaugeinfo,gluonsmear,quarksmear,quark,rsgrid,Nspin);
-    insHandler = new InsertionHandler(gaugeinfo,gluonsmear,quarksmear,quark,insinfo,Nspin);
-    sginsHandler = new SparseGridInsertionHandler(gaugeinfo,gluonsmear,quarksmear,quark,rsgrid,insinfo,Nspin);
-    if ( pmap.count(PerambulatorHandler::PerambulatorType::PERAMBULATOR_LEFT_SPARSE_GRID)==1){
-       fPtrSparseGrid = new FileListInfo( pmap.at(PerambulatorHandler::PerambulatorType::PERAMBULATOR_LEFT_SPARSE_GRID) );
+	using PH = PerambulatorHandler;
+    if ( pmap.count(PH::PERAMBULATOR_LEFT_SPARSE_GRID)==1){
+       sgHandler = new SparseGridHandler(gaugeinfo,gluonsmear,quarksmear,quark,rsgrid,Nspin);
+       fPtrSparseGrid = new FileListInfo( pmap.at(PH::PERAMBULATOR_LEFT_SPARSE_GRID) );
 	    if ((mode==Compute)||(mode==Merge)){
 			 DHputPtrSparseGrid=new DataPutHandlerMF<SparseGridHandler,FileKey,RecordKey,DataType>(
                        *sgHandler,*fPtrSparseGrid,"Laph--SparseGridQuarkPeramb","PerambulatorHandlerSparseGridDataFile");}
@@ -381,54 +380,59 @@ void PerambulatorHandler::set_info(const GaugeConfigurationInfo& gaugeinfo,
                        *sgHandler,*fPtrSparseGrid,"Laph--SparseGridQuarkPeramb","PerambulatorHandlerSparseGridDataFile",globalmode);}
        }  
 	 if ( pmap.count(PerambulatorHandler::PerambulatorType::PERAMBULATOR_SUMMED_INSERTION)==1){
+       sinsHandler = new InsertionHandler(gaugeinfo,gluonsmear,quarksmear,quark,insinfo,Nspin,PH::PERAMBULATOR_SUMMED_INSERTION);
        fPtrSummedInsertion = new FileListInfo( pmap.at(PerambulatorHandler::PerambulatorType::PERAMBULATOR_SUMMED_INSERTION) );
 	    if ((mode==Compute)||(mode==Merge)){
 			 DHputPtrSummedInsertion=new DataPutHandlerMF<InsertionHandler,FileKey,RecordKey,DataType>(
-                       *insHandler,*fPtrSummedInsertion,"Laph--InsertionQuarkPeramb","PerambulatorHandlerDataFile");}
+                       *sinsHandler,*fPtrSummedInsertion,"Laph--InsertionQuarkPeramb","PerambulatorHandlerDataFile");}
        if ((mode==ReadOnly)||(mode==Check)){
           bool globalmode=(mode==ReadOnly); 
           DHgetPtrSummedInsertion=new DataGetHandlerMF<InsertionHandler,FileKey,RecordKey,DataType>(
-                       *insHandler,*fPtrSummedInsertion,"Laph--InsertionQuarkPeramb","PerambulatorHandlerDataFile",globalmode);}
+                       *sinsHandler,*fPtrSummedInsertion,"Laph--InsertionQuarkPeramb","PerambulatorHandlerDataFile",globalmode);}
        }  
-	 if ( pmap.count(PerambulatorHandler::PerambulatorType::PERAMBULATOR_LEFT_INSERTION)==1){
-       fPtrLeftInsertion = new FileListInfo( pmap.at(PerambulatorHandler::PerambulatorType::PERAMBULATOR_LEFT_INSERTION) );
+	 if ( pmap.count(PH::PERAMBULATOR_LEFT_INSERTION)==1){
+       linsHandler = new InsertionHandler(gaugeinfo,gluonsmear,quarksmear,quark,insinfo,Nspin,PH::PERAMBULATOR_LEFT_INSERTION);
+       fPtrLeftInsertion = new FileListInfo( pmap.at(PH::PERAMBULATOR_LEFT_INSERTION) );
 	    if ((mode==Compute)||(mode==Merge)){
 			 DHputPtrLeftInsertion=new DataPutHandlerMF<InsertionHandler,FileKey,RecordKey,DataType>(
-                       *insHandler,*fPtrLeftInsertion,"Laph--InsertionQuarkPeramb","PerambulatorHandlerDataFile");}
+                       *linsHandler,*fPtrLeftInsertion,"Laph--InsertionQuarkPeramb","PerambulatorHandlerDataFile");}
        if ((mode==ReadOnly)||(mode==Check)){
           bool globalmode=(mode==ReadOnly); 
           DHgetPtrLeftInsertion=new DataGetHandlerMF<InsertionHandler,FileKey,RecordKey,DataType>(
-                       *insHandler,*fPtrLeftInsertion,"Laph--InsertionQuarkPeramb","PerambulatorHandlerDataFile",globalmode);}
+                       *linsHandler,*fPtrLeftInsertion,"Laph--InsertionQuarkPeramb","PerambulatorHandlerDataFile",globalmode);}
        }
-	 if ( pmap.count(PerambulatorHandler::PerambulatorType::PERAMBULATOR_RIGHT_INSERTION)==1){
-       fPtrRightInsertion = new FileListInfo( pmap.at(PerambulatorHandler::PerambulatorType::PERAMBULATOR_RIGHT_INSERTION) );
+	 if ( pmap.count(PH::PERAMBULATOR_RIGHT_INSERTION)==1){
+       rinsHandler = new InsertionHandler(gaugeinfo,gluonsmear,quarksmear,quark,insinfo,Nspin,PH::PERAMBULATOR_RIGHT_INSERTION);
+       fPtrRightInsertion = new FileListInfo( pmap.at(PH::PERAMBULATOR_RIGHT_INSERTION) );
 	    if ((mode==Compute)||(mode==Merge)){
 			 DHputPtrRightInsertion=new DataPutHandlerMF<InsertionHandler,FileKey,RecordKey,DataType>(
-                       *insHandler,*fPtrRightInsertion,"Laph--InsertionQuarkPeramb","PerambulatorHandlerDataFile");}
+                       *rinsHandler,*fPtrRightInsertion,"Laph--InsertionQuarkPeramb","PerambulatorHandlerDataFile");}
        if ((mode==ReadOnly)||(mode==Check)){
           bool globalmode=(mode==ReadOnly); 
           DHgetPtrRightInsertion=new DataGetHandlerMF<InsertionHandler,FileKey,RecordKey,DataType>(
-                       *insHandler,*fPtrRightInsertion,"Laph--InsertionQuarkPeramb","PerambulatorHandlerDataFile",globalmode);}
+                       *rinsHandler,*fPtrRightInsertion,"Laph--InsertionQuarkPeramb","PerambulatorHandlerDataFile",globalmode);}
        }
-	 if ( pmap.count(PerambulatorHandler::PerambulatorType::PERAMBULATOR_LEFT_SPARSE_GRID_SUMMED_INSERTION)==1){
-       fPtrSparseGridSummedInsertion = new FileListInfo( pmap.at(PerambulatorHandler::PerambulatorType::PERAMBULATOR_LEFT_SPARSE_GRID_SUMMED_INSERTION) );
+	 if ( pmap.count(PH::PERAMBULATOR_LEFT_SPARSE_GRID_SUMMED_INSERTION)==1){
+       sgsinsHandler = new SparseGridInsertionHandler(gaugeinfo,gluonsmear,quarksmear,quark,rsgrid,insinfo,Nspin,PH::PERAMBULATOR_LEFT_SPARSE_GRID_SUMMED_INSERTION);
+       fPtrSparseGridSummedInsertion = new FileListInfo( pmap.at(PH::PERAMBULATOR_LEFT_SPARSE_GRID_SUMMED_INSERTION) );
 	    if ((mode==Compute)||(mode==Merge)){
 			 DHputPtrSparseGridSummedInsertion=new DataPutHandlerMF<SparseGridInsertionHandler,FileKey,RecordKey,DataType>(
-                       *sginsHandler,*fPtrSparseGridSummedInsertion,"Laph--SGInsQuarkPeramb","PerambulatorHandlerSparseGridDataFile");}
+                       *sgsinsHandler,*fPtrSparseGridSummedInsertion,"Laph--SGInsQuarkPeramb","PerambulatorHandlerSparseGridDataFile");}
        if ((mode==ReadOnly)||(mode==Check)){
           bool globalmode=(mode==ReadOnly); 
           DHgetPtrSparseGridSummedInsertion=new DataGetHandlerMF<SparseGridInsertionHandler,FileKey,RecordKey,DataType>(
-                       *sginsHandler,*fPtrSparseGridSummedInsertion,"Laph--SGInsQuarkPeramb","PerambulatorHandlerSparseGridDataFile",globalmode);}
+                       *sgsinsHandler,*fPtrSparseGridSummedInsertion,"Laph--SGInsQuarkPeramb","PerambulatorHandlerSparseGridDataFile",globalmode);}
        }
-	 if ( pmap.count(PerambulatorHandler::PerambulatorType::PERAMBULATOR_LEFT_SPARSE_GRID_RIGHT_INSERTION)==1){
-       fPtrSparseGridRightInsertion = new FileListInfo( pmap.at(PerambulatorHandler::PerambulatorType::PERAMBULATOR_LEFT_SPARSE_GRID_RIGHT_INSERTION) );
+	 if ( pmap.count(PH::PERAMBULATOR_LEFT_SPARSE_GRID_RIGHT_INSERTION)==1){
+       sgrinsHandler = new SparseGridInsertionHandler(gaugeinfo,gluonsmear,quarksmear,quark,rsgrid,insinfo,Nspin,PH::PERAMBULATOR_LEFT_SPARSE_GRID_RIGHT_INSERTION);
+       fPtrSparseGridRightInsertion = new FileListInfo( pmap.at(PH::PERAMBULATOR_LEFT_SPARSE_GRID_RIGHT_INSERTION) );
 	    if ((mode==Compute)||(mode==Merge)){
 			 DHputPtrSparseGridRightInsertion=new DataPutHandlerMF<SparseGridInsertionHandler,FileKey,RecordKey,DataType>(
-                       *sginsHandler,*fPtrSparseGridRightInsertion,"Laph--SGInsQuarkPeramb","PerambulatorHandlerSparseGridDataFile");}
+                       *sgrinsHandler,*fPtrSparseGridRightInsertion,"Laph--SGInsQuarkPeramb","PerambulatorHandlerSparseGridDataFile");}
        if ((mode==ReadOnly)||(mode==Check)){
           bool globalmode=(mode==ReadOnly); 
           DHgetPtrSparseGridRightInsertion=new DataGetHandlerMF<SparseGridInsertionHandler,FileKey,RecordKey,DataType>(
-                       *sginsHandler,*fPtrSparseGridRightInsertion,"Laph--SGInsQuarkPeramb","PerambulatorHandlerSparseGridDataFile",globalmode);}
+                       *sgrinsHandler,*fPtrSparseGridRightInsertion,"Laph--SGInsQuarkPeramb","PerambulatorHandlerSparseGridDataFile",globalmode);}
        }
  }
  catch(const std::exception& xp){
@@ -504,8 +508,11 @@ void PerambulatorHandler::clear()
       			delete fPtrSparseGridRightInsertion;   fPtrSparseGridRightInsertion=0;
 				
       			delete sgHandler;    sgHandler=0;
-      			delete insHandler;   insHandler=0;
-     			delete sginsHandler; sginsHandler=0;					
+      			delete sinsHandler;   sinsHandler=0;
+			delete linsHandler;   linsHandler=0;
+			delete rinsHandler;   rinsHandler=0;
+     			delete sgsinsHandler; sgsinsHandler=0;
+			delete sgrinsHandler; sgrinsHandler=0;
 			
 			delete pmapPtr; 	pmapPtr=0;
 			delete uPtr; 		uPtr=0;
@@ -1004,6 +1011,8 @@ bool PerambulatorHandler::checkHeader(XMLHandler& xmlin, int suffix)
  QuarkSmearingInfo qsmear_check(xmlr);
  uint numspin;
  xmlread(xmlr,"NumSpinComponents", numspin, "PerambulatorHandler");
+ string type;
+ xmlread(xmlr,"PerambulatorType", type, "PerambulatorHandler"); 
  QuarkActionInfo qaction_check(xmlr);
  try {
     uPtr->checkEqual(gauge_check);
@@ -1011,6 +1020,8 @@ bool PerambulatorHandler::checkHeader(XMLHandler& xmlin, int suffix)
     qSmearPtr->checkEqual(qsmear_check); 
     if (numspin!=Nspin){
        throw(std::invalid_argument("Perambulator checkEqual failed...NumSpinComponents mismatch"));}
+    if (type!="PERAMBULATOR_STANDARD"){
+       throw(std::invalid_argument("Perambulator checkEqual failed...PerambulatorTypes mismatch"));}
     qactionPtr->checkEqual(qaction_check); }
  catch(const exception& xp){ return false;}
  return true;
@@ -1029,6 +1040,7 @@ void PerambulatorHandler::writeHeader(XMLHandler& xmlout,
  qactionPtr->output(xmltmp); xmlout.put_child(xmltmp);
  fkey.output(xmltmp); xmlout.put_child(xmltmp);
  xmlout.put_child("NumSpinComponents",make_string(Nspin));
+ xmlout.put_child("PerambulatorType","PERAMBULATOR_STANDARD");
 }
 
  // ************************************************************************************
@@ -1121,8 +1133,9 @@ void PerambulatorHandler::computePerambulators(bool extra_soln_check, bool print
     || (pmapPtr->count(PERAMBULATOR_LEFT_INSERTION)==1)
     || (pmapPtr->count(PERAMBULATOR_LEFT_SPARSE_GRID_RIGHT_INSERTION)==1);
  if (need_scaled){
-    const InsertionInfo* ins = insHandler ? &insHandler->getInsertion()
-                             : sginsHandler ? &sginsHandler->getInsertion() : nullptr;
+    const InsertionInfo* ins = rinsHandler ? &rinsHandler->getInsertion()
+			     : linsHandler ? &linsHandler->getInsertion()
+                             : sgrinsHandler ? &sgrinsHandler->getInsertion() : nullptr;
     if (!ins) errorLaph("Scaled eigenvectors requested but no InsertionInfo is set");
     const std::vector<int> twist = ins->getTwistVector();
     scaled_evs = laphevs;                       // deep copy
@@ -1143,7 +1156,8 @@ void PerambulatorHandler::computePerambulators(bool extra_soln_check, bool print
     printLaph(make_str("Time to set up inverter preconditioner was ",precondtime," seconds"));}
  
     // set up Insertion QudaInversionParam
-    if( insHandler ) { (insHandler->getInsertion()).setQudaInvertParam(quda_ins_param,*qactionPtr); }
+    if( sinsHandler ) { (sinsHandler->getInsertion()).setQudaInvertParam(quda_ins_param,*qactionPtr); }
+    if( sgsinsHandler ) { (sgsinsHandler->getInsertion()).setQudaInvertParam(quda_ins_param,*qactionPtr); }
 
  double srctime=0.0;
  double invtime=0.0;
@@ -1200,7 +1214,7 @@ void PerambulatorHandler::computePerambulators(int src_time, int tmin, int tmax,
     computePerambulatorsMS(src_time,tmin,tmax,src_evindices,evList,evList_scaled,print_coeffs,extra_soln_check,report_gflops, 
                            makesrc_time,inv_time,ins_time,evproj_time,write_time); }
  else{
-    computePerambulatorsSS(src_time,tmin,tmax,src_evindices,evList,print_coeffs,extra_soln_check,report_gflops, 
+    computePerambulatorsSS(src_time,tmin,tmax,src_evindices,evList,evList_scaled,print_coeffs,extra_soln_check,report_gflops, 
                            makesrc_time,inv_time,ins_time,evproj_time,write_time); }
 }
 
@@ -1614,8 +1628,8 @@ void PerambulatorHandler::computePerambulatorsMS(int src_time, int tmin, int tma
     //  VERSION which does not use multi-src inverter, but single src (SS)
 
 void PerambulatorHandler::computePerambulatorsSS(int src_time, int tmin, int tmax, const set<int>& src_evindices,
-                                                 const std::vector<void*>& evList, bool print_coeffs,
-                                                 bool extra_soln_check, bool report_gflops, 
+                                                 const std::vector<void*>& evList, const std::vector<void*>& evList_scaled,
+						 bool print_coeffs, bool extra_soln_check, bool report_gflops, 
                                                  double& makesrc_time, double& inv_time, double& ins_time,
                                                  double& evproj_time, double& write_time)
 {
@@ -1644,6 +1658,7 @@ void PerambulatorHandler::computePerambulatorsSS(int src_time, int tmin, int tma
     sinkList[iSink] = (void*)(sinkBatchData[iSink].getDataPtr());}
  void** sinks_ptr=(void**)sinkList.data();
  void** evs_ptr=(void**)evList.data();
+ void** evs_scaled_ptr=(void**)evList_scaled.data();
 
  bulova.stop();
  double srctime=bulova.getTimeInSeconds();
@@ -1653,30 +1668,33 @@ void PerambulatorHandler::computePerambulatorsSS(int src_time, int tmin, int tma
  double evprojtime=0.0;
  int ninv=src_evindices.size();
 
- if (sgHandler)
-	 printLaph("\nIn computeSS: sparse grid enabled.");
- else 
-	 printLaph("\nIn computeSS: sparse grid disabled.");
- if (insHandler)
-	 printLaph("\nIn computeSS: insertion enabled.");
- else
-         printLaph("\nIn computeSS: insertion disabled.");
- if (sginsHandler)
-         printLaph("\nIn computeSS: sparse grid projected insertion enabled.");
- else
-         printLaph("\nIn computeSS: sparse grid projected insertion disabled.");
-   
+ if (sgHandler) printLaph("\nIn computeSS: sparse grid enabled.");
+ if (sinsHandler) printLaph("\nIn computeSS: summed insertion enabled.");
+ if (linsHandler) printLaph("\nIn computeSS: left insertion enabled.");
+ if (rinsHandler) printLaph("\nIn computeSS: right insertion enabled.");
+ if (sgsinsHandler) printLaph("\nIn computeSS: sparse grid projected summed insertion enabled.");
+ if (sgrinsHandler) printLaph("\nIn computeSS: sparse grid projected right insertion enabled.");
+
  // loop over source laph eigvec indices and source spin
  
  for (int srcspin=1;srcspin<=int(Nspin);++srcspin){
 
      // get the file key and open file for writing
   FileKey fkey(src_time,srcspin);
-  DHputPtr->open(fkey);
-  if (sgHandler) 
-		DHputPtrSparseGrid->open(fkey);
-  if (insHandler) DHputPtrSummedInsertion->open(fkey);
-  if (sginsHandler) DHputPtrSparseGridSummedInsertion->open(fkey);
+  if ( (*pmapPtr).count(PerambulatorHandler::PerambulatorType::PERAMBULATOR_STANDARD) == 1) 
+   DHputPtr->open(fkey);
+  if ( (*pmapPtr).count(PerambulatorHandler::PerambulatorType::PERAMBULATOR_LEFT_SPARSE_GRID) == 1) 
+   DHputPtrSparseGrid->open(fkey);
+  if ( (*pmapPtr).count(PerambulatorHandler::PerambulatorType::PERAMBULATOR_SUMMED_INSERTION) == 1) 
+   DHputPtrSummedInsertion->open(fkey);
+  if ( (*pmapPtr).count(PerambulatorHandler::PerambulatorType::PERAMBULATOR_LEFT_INSERTION) == 1) 
+   DHputPtrLeftInsertion->open(fkey);
+  if ( (*pmapPtr).count(PerambulatorHandler::PerambulatorType::PERAMBULATOR_RIGHT_INSERTION) == 1) 
+   DHputPtrRightInsertion->open(fkey);
+  if ( (*pmapPtr).count(PerambulatorHandler::PerambulatorType::PERAMBULATOR_LEFT_SPARSE_GRID_RIGHT_INSERTION) == 1) 
+   DHputPtrSparseGridRightInsertion->open(fkey);
+  if ( (*pmapPtr).count(PerambulatorHandler::PerambulatorType::PERAMBULATOR_LEFT_SPARSE_GRID_SUMMED_INSERTION) == 1) 
+   DHputPtrSparseGridSummedInsertion->open(fkey);
 
   int invcount=0;
 
@@ -1684,24 +1702,34 @@ void PerambulatorHandler::computePerambulatorsSS(int src_time, int tmin, int tma
 
     int srcev_ind=*vt;
     printLaph(make_strf("\nStarting inversion number %d (with %d as last) with source spin %d",invcount,ninv-1,srcspin));
-    bool doneflag=true;
-    for (int sink_time=0;sink_time<Textent;++sink_time){
-    for (int sinkspin=1;sinkspin<=int(Nspin);++sinkspin){
-       if (!DHputPtr->queryData(RecordKey(sinkspin,sink_time,srcev_ind))){
-          doneflag=false; sinkspin=Nspin+1; sink_time=Textent;}}}
+    
+    bool done_std      = recordsDone(DHputPtr,                          fPtr,                          Textent,srcev_ind, PERAMBULATOR_STANDARD);
+    bool done_sg       = recordsDone(DHputPtrSparseGrid,                fPtrSparseGrid,                Textent,srcev_ind, PERAMBULATOR_LEFT_SPARSE_GRID);
+    bool done_sins     = recordsDone(DHputPtrSummedInsertion,           fPtrSummedInsertion,           Textent,srcev_ind, PERAMBULATOR_SUMMED_INSERTION);
+    bool done_lins     = recordsDone(DHputPtrLeftInsertion,             fPtrLeftInsertion,             Textent,srcev_ind, PERAMBULATOR_LEFT_INSERTION);
+    bool done_rins     = recordsDone(DHputPtrRightInsertion,            fPtrRightInsertion,            Textent,srcev_ind, PERAMBULATOR_RIGHT_INSERTION);
+    bool done_sgsumins = recordsDone(DHputPtrSparseGridSummedInsertion, fPtrSparseGridSummedInsertion, Textent,srcev_ind, PERAMBULATOR_LEFT_SPARSE_GRID_SUMMED_INSERTION);
+    bool done_sgrins   = recordsDone(DHputPtrSparseGridRightInsertion,  fPtrSparseGridRightInsertion,  Textent,srcev_ind, PERAMBULATOR_LEFT_SPARSE_GRID_RIGHT_INSERTION);
 
-    if ((!fPtr->isModeOverwrite())&&(doneflag)){
-       printLaph("warning: these quark sinks already computed...");
-       printLaph("  skip re-computing since fileMode not overwrite");}
+    const bool all_done = done_std && done_sg && done_sins && done_lins && done_rins && done_sgsumins && done_sgrins;
+
+    if (all_done){
+       printLaph("   warning: these quark sinks already computed...");
+       printLaph("   skip re-computing since fileMode not overwrite");}
     else{
-
         //  initialize source (include gamma_4) in Dirac-Pauli basis, allocate sink
     bulova.reset();bulova.start();
     LattField ferm_src;
-    make_source(ferm_src,evList[srcev_ind],src_time,srcspin);
+    if  (((*pmapPtr).count(PerambulatorHandler::PerambulatorType::PERAMBULATOR_RIGHT_INSERTION)==1)&&!done_rins){
+            make_source(ferm_src,evList_scaled[srcev_ind],src_time,srcspin);
+       } else if (((*pmapPtr).count(PerambulatorHandler::PerambulatorType::PERAMBULATOR_LEFT_SPARSE_GRID_RIGHT_INSERTION)==1)&&!done_sgrins){
+ 	         make_source(ferm_src,evList_scaled[srcev_ind],src_time,srcspin);
+       } else {
+            make_source(ferm_src,evList[srcev_ind],src_time,srcspin);
+    }
     bulova.stop();
     double addsrctime=bulova.getTimeInSeconds();
-    printLaph(make_str(" fermion source set up in Dirac-Pauli basis in ",addsrctime," seconds"));
+    printLaph(make_str("   Fermion source set up in Dirac-Pauli basis in ",addsrctime," seconds"));
     srctime+=addsrctime;
 
     // now do the inversion (source and sink should be on host in Dirac-Pauli basis)
@@ -1715,20 +1743,20 @@ void PerambulatorHandler::computePerambulatorsSS(int src_time, int tmin, int tma
     double addinvtime=bulova.getTimeInSeconds();
     invtime+=addinvtime;
 
-    printLaph(make_strf("Inversion done:  number of iterations = %d",quda_inv_param.iter));
-    printLaph(make_strf(" Residual = %g",quda_inv_param.true_res[0]));
-    printLaph(make_str("  Inversion time was ",addinvtime," seconds"));
+    printLaph(make_strf(" * Inversion done:  number of iterations = %d",quda_inv_param.iter));
+    printLaph(make_strf("   Residual = %g",quda_inv_param.true_res[0]));
+    printLaph(make_str("   Inversion time was ",addinvtime," seconds"));
     if (report_gflops) printLaph(make_strf("Inversion speed was %g gflops",quda_inv_param.gflops));
-    //printLaph(make_str("  Inverter used was ",invertPtr->getName()));
+    //printLaph(make_str("   Inverter used was ",invertPtr->getName()));
 
     bool success=((quda_inv_param.iter>0)&&(quda_inv_param.iter<int(invertPtr->getMaxIterations())));
     if (quda_inv_param.true_res[0]>quda_inv_param.tol){ 
-       printLaph("Inverter failed to reach required tolerance");}
+       printLaph("   Inverter failed to reach required tolerance");}
 
        // additional checks of the solution
 
     if (extra_soln_check){
-       printLaph("Performing additional check on solution using quda::MatQuda");
+       printLaph("   Performing additional check on solution using quda::MatQuda");
        LattField sol_check(FieldSiteType::ColorSpinVector);
        void *sol_checkptr=sol_check.getDataPtr();
        MatQuda(sol_checkptr,spinor_snk,&quda_inv_param);
@@ -1738,36 +1766,77 @@ void PerambulatorHandler::computePerambulatorsSS(int src_time, int tmin, int tma
        sinkBatchInds[iSinkBatch] = srcev_ind;
        iSinkBatch++;}
     else{
-       printLaph("\n\nInversion FAILED to converge before max iteration reached");
-       printLaph("Solution NOT WRITTEN to file\n\n");}
+       printLaph("\n\n   Inversion FAILED to converge before max iteration reached");
+       printLaph("   Solution NOT WRITTEN to file\n\n");}
     }
 
        // carry out projections
     if ((iSinkBatch == int(nSinkLaphBatch))||((invcount==(ninv-1))&&(iSinkBatch>0))) {
-
-       bulova.reset(); bulova.start();
        int nSinks=iSinkBatch;
        int nSinksBatch=std::min(nSinks,int(nSinkQudaBatch));
 
        Array<dcmplx> qudaRes(Nspin, Textent, nEigs, nSinks);   // quda laph reversing major order
        __complex__ double* qudaResPtr = (__complex__ double*)(&qudaRes(0,0,0,0));
-
-			 if (sgHandler) {
+			 // sparse grid output to file
+			 if (((*pmapPtr).count(PerambulatorHandler::PerambulatorType::PERAMBULATOR_LEFT_SPARSE_GRID)==1)&&!done_sg) {
+       				 bulova.reset(); bulova.start();
 				 gridProject (sinkList, sinkBatchInds, nSinks, minTime, maxTime, Textent, print_coeffs, DHputPtrSparseGrid);
 				 bulova.stop();
 				 double otime=bulova.getTimeInSeconds();
-				 printLaph(make_str(" Output of this batch to sparse grid file took ",otime," seconds"));
+				 printLaph(make_str(" * Output of this batch to sparse grid file took ",otime," seconds"));
 				 writetime+=otime;
-				 bulova.reset(); bulova.start();
 			 }
-			 // do the projections
-			 printLaph("projecting batch of solutions onto LapH eigenvectors");
+			 // sparse grid right insertion output to file
+			 if (((*pmapPtr).count(PerambulatorHandler::PerambulatorType::PERAMBULATOR_LEFT_SPARSE_GRID_RIGHT_INSERTION)==1)&&!done_sgrins) {
+				 bulova.reset(); bulova.start();
+				 gridProject (sinkList, sinkBatchInds, nSinks, minTime, maxTime, Textent, print_coeffs, DHputPtrSparseGridRightInsertion);
+				 bulova.stop();
+				 double otime=bulova.getTimeInSeconds();
+				 printLaph(make_str(" * Output of this batch to sparse grid file took ",otime," seconds"));
+				 writetime+=otime;
+			 }
+			 // left insertion output to file
+			 if (((*pmapPtr).count(PerambulatorHandler::PerambulatorType::PERAMBULATOR_LEFT_INSERTION)==1)&&!done_lins){
+			 bulova.reset(); bulova.start();
+			 printLaph(" * Projecting batch of solutions onto insertion rescaled LapH eigenvectors");
+			 laphSinkProject(qudaResPtr, sinks_ptr, nSinks, nSinksBatch, evs_scaled_ptr, nEigs, 
+					 nEigQudaBatch, &quda_inv_param, LayoutInfo::getRankLattExtents().data());
+
+			 bulova.stop(); 
+			 double addevprojtime=bulova.getTimeInSeconds();
+			 printLaph(make_str("   this batch of projections onto Laph evs took ",addevprojtime," seconds"));
+			 evprojtime+=addevprojtime;
+
+			 // rearrange data then output to file
+			 bulova.reset(); bulova.start();
+			 for (int iSink=0; iSink<nSinks; ++iSink) {
+				 for (int tind=minTime;tind<=maxTime;tind++){
+					 int t = (tind+Textent)%Textent; 
+					 for (int iSpin=0; iSpin<int(Nspin); ++iSpin) {  
+						 vector<dcmplx> quark_sink(nEigs);
+						 for (int iEv=0; iEv<nEigs; ++iEv) {
+							 quark_sink[iEv] = soln_rescale*qudaRes(iSpin, t, iEv, iSink);}
+						 DHputPtrLeftInsertion->putData(RecordKey(iSpin+1,t,sinkBatchInds[iSink]),quark_sink);
+						 if (print_coeffs){
+							 printLaph(make_strf("   srcev_index = %d, spin = %d, time = %d",sinkBatchInds[iSink],iSpin+1,t));
+							 for (int n=0;n<nEigs;n++){
+								 printLaph(make_strf("   coef for eigenlevel %d = (%14.8f, %14.8f)",
+											 n,real(quark_sink[n]),imag(quark_sink[n])));}}}}}
+			 bulova.stop();
+			 double otime=bulova.getTimeInSeconds();
+			 printLaph(make_str("   Output of this batch to file took ",otime," seconds"));
+			 writetime+=otime;
+			 }
+			 // do the Laph - projections and standard output
+			 if (((*pmapPtr).count(PerambulatorHandler::PerambulatorType::PERAMBULATOR_STANDARD)==1)&&!done_std){
+			 bulova.reset(); bulova.start();
+			 printLaph(" * Projecting batch of solutions onto LapH eigenvectors");
 			 laphSinkProject(qudaResPtr, sinks_ptr, nSinks, nSinksBatch, evs_ptr, nEigs, 
 					 nEigQudaBatch, &quda_inv_param, LayoutInfo::getRankLattExtents().data());
 
 			 bulova.stop(); 
 			 double addevprojtime=bulova.getTimeInSeconds();
-			 printLaph(make_str(" this batch of projections onto Laph evs took ",addevprojtime," seconds"));
+			 printLaph(make_str("   this batch of projections onto Laph evs took ",addevprojtime," seconds"));
 			 evprojtime+=addevprojtime;
 
 			 // rearrange data then output to file
@@ -1781,17 +1850,52 @@ void PerambulatorHandler::computePerambulatorsSS(int src_time, int tmin, int tma
 							 quark_sink[iEv] = soln_rescale*qudaRes(iSpin, t, iEv, iSink);}
 						 DHputPtr->putData(RecordKey(iSpin+1,t,sinkBatchInds[iSink]),quark_sink);
 						 if (print_coeffs){
-							 printLaph(make_strf("srcev_index = %d, spin = %d, time = %d",sinkBatchInds[iSink],iSpin+1,t));
+							 printLaph(make_strf("   srcev_index = %d, spin = %d, time = %d",sinkBatchInds[iSink],iSpin+1,t));
 							 for (int n=0;n<nEigs;n++){
-								 printLaph(make_strf("coef for eigenlevel %d = (%14.8f, %14.8f)",
+								 printLaph(make_strf("   coef for eigenlevel %d = (%14.8f, %14.8f)",
 											 n,real(quark_sink[n]),imag(quark_sink[n])));}}}}}
 			 bulova.stop();
 			 double otime=bulova.getTimeInSeconds();
-			 printLaph(make_str(" Output of this batch to file took ",otime," seconds"));
+			 printLaph(make_str("   Output of this batch to file took ",otime," seconds"));
 			 writetime+=otime;
-	   
-	  // carry out insertion 
-          if (insHandler) {
+ 			 } 
+			 // right insertion output to file
+			 if (((*pmapPtr).count(PerambulatorHandler::PerambulatorType::PERAMBULATOR_RIGHT_INSERTION)==1)&&!done_rins){
+			 bulova.reset(); bulova.start();
+			 printLaph(" * Projecting batch of solutions onto LapH eigenvectors");
+			 laphSinkProject(qudaResPtr, sinks_ptr, nSinks, nSinksBatch, evs_ptr, nEigs, 
+					 nEigQudaBatch, &quda_inv_param, LayoutInfo::getRankLattExtents().data());
+
+			 bulova.stop(); 
+			 double addevprojtime=bulova.getTimeInSeconds();
+			 printLaph(make_str("   this batch of projections onto Laph evs took ",addevprojtime," seconds"));
+			 evprojtime+=addevprojtime;
+
+			 // rearrange data then output to file
+			 bulova.reset(); bulova.start();
+			 for (int iSink=0; iSink<nSinks; ++iSink) {
+				 for (int tind=minTime;tind<=maxTime;tind++){
+					 int t = (tind+Textent)%Textent; 
+					 for (int iSpin=0; iSpin<int(Nspin); ++iSpin) {  
+						 vector<dcmplx> quark_sink(nEigs);
+						 for (int iEv=0; iEv<nEigs; ++iEv) {
+							 quark_sink[iEv] = soln_rescale*qudaRes(iSpin, t, iEv, iSink);}
+						 DHputPtrRightInsertion->putData(RecordKey(iSpin+1,t,sinkBatchInds[iSink]),quark_sink);
+						 if (print_coeffs){
+							 printLaph(make_strf("   srcev_index = %d, spin = %d, time = %d",sinkBatchInds[iSink],iSpin+1,t));
+							 for (int n=0;n<nEigs;n++){
+								 printLaph(make_strf("   coef for eigenlevel %d = (%14.8f, %14.8f)",
+											 n,real(quark_sink[n]),imag(quark_sink[n])));}}}}}
+			 bulova.stop();
+			 double otime=bulova.getTimeInSeconds();
+			 printLaph(make_str("   Output of this batch to file took ",otime," seconds"));
+			 writetime+=otime;
+ 			 }
+	  // carry out summed insertion 
+          if ((((*pmapPtr).count(PerambulatorHandler::PerambulatorType::PERAMBULATOR_SUMMED_INSERTION)==1)&&!done_sins)||
+              (((*pmapPtr).count(PerambulatorHandler::PerambulatorType::PERAMBULATOR_LEFT_SPARSE_GRID_SUMMED_INSERTION)==1)&&!done_sgsumins)) {
+	     bulova.reset(); bulova.start();
+	     printLaph(" * Performing summed insertions"); 
 	     LattField ferm_src(FieldSiteType::ColorSpinVector);
 	     void *spinor_src = (void*)(ferm_src.getDataPtr());
 	     int iSinkBatchtwo = 0;
@@ -1804,7 +1908,7 @@ void PerambulatorHandler::computePerambulatorsSS(int src_time, int tmin, int tma
                 bulova.stop();
                 double addsuminstime=bulova.getTimeInSeconds();
                 suminstime+=addsuminstime;
-                printLaph(make_str(" Insertion Time was ",addsuminstime," seconds"));
+                printLaph(make_str("   Time for summed insertion was ",addsuminstime," seconds"));
                 bulova.reset(); bulova.start();
 		
 		// carry out second inversion
@@ -1814,20 +1918,20 @@ void PerambulatorHandler::computePerambulatorsSS(int src_time, int tmin, int tma
       	        double addinvtime=bulova.getTimeInSeconds();
 		invtime+=addinvtime;
 
-		printLaph(make_strf("Inversion done:  number of iterations = %d",quda_inv_param.iter));
-	        printLaph(make_strf(" Residual = %g",quda_inv_param.true_res[0]));
-     	        printLaph(make_str("  Inversion time was ",addinvtime," seconds"));
-		if (report_gflops) printLaph(make_strf("Inversion speed was %g gflops",quda_inv_param.gflops));
-		//printLaph(make_str("  Inverter used was ",invertPtr->getName()));
+		printLaph(make_strf("   Inversion done:  number of iterations = %d",quda_inv_param.iter));
+	        printLaph(make_strf("   Residual = %g",quda_inv_param.true_res[0]));
+     	        printLaph(make_str("   Inversion time was ",addinvtime," seconds"));
+		if (report_gflops) printLaph(make_strf("   Inversion speed was %g gflops",quda_inv_param.gflops));
+		//printLaph(make_str("   Inverter used was ",invertPtr->getName()));
 
 		bool success=((quda_inv_param.iter>0)&&(quda_inv_param.iter<int(invertPtr->getMaxIterations())));
 		if (quda_inv_param.true_res[0]>quda_inv_param.tol){
-		    printLaph("Inverter failed to reach required tolerance");}
+		    printLaph("   Inverter failed to reach required tolerance");}
 
 		    // additional checks of the solution
 
 		if (extra_soln_check){
-		   printLaph("Performing additional check on solution using quda::MatQuda");
+		   printLaph("   Performing additional check on solution using quda::MatQuda");
 		   LattField sol_check(FieldSiteType::ColorSpinVector);
 		   void *sol_checkptr=sol_check.getDataPtr();
 		   MatQuda(sol_checkptr,spinor_snk,&quda_inv_param);
@@ -1838,27 +1942,30 @@ void PerambulatorHandler::computePerambulatorsSS(int src_time, int tmin, int tma
 		   iSinkBatchtwo++;
 		  }
 		else{
-		   printLaph("\n\nInversion FAILED to converge before max iteration reached");
-		   printLaph("Solution NOT WRITTEN to file\n\n");}
+		   printLaph("\n\n   Inversion FAILED to converge before max iteration reached");
+		   printLaph("   Solution NOT WRITTEN to file\n\n");}
 	     	}
 
 	        // carry out projections
-                         if (sginsHandler) {
+                         if (((*pmapPtr).count(PerambulatorHandler::PerambulatorType::PERAMBULATOR_LEFT_SPARSE_GRID_SUMMED_INSERTION)==1)&&!done_sgsumins) {
+                   		 bulova.reset(); bulova.start();
                                  gridProject (sinkList, sinkBatchIndstwo, iSinkBatchtwo, minTime, maxTime, Textent, print_coeffs, DHputPtrSparseGridSummedInsertion);
                                  bulova.stop();
                                  double otime=bulova.getTimeInSeconds();
-                                 printLaph(make_str(" Output of this batch to sparse grid insertion file took ",otime," seconds"));
+                                 printLaph(make_str("   Output of this batch to sparse grid insertion file took ",otime," seconds"));
                                  writetime+=otime;
-                                 bulova.reset(); bulova.start();
-                         }
-                         // do the projections
-                         printLaph("projecting batch of insertion solutions onto LapH eigenvectors");
+                         } // end sparse grid summed insertion output to file
+
+                         // do Laph - projections and summed insertion output to file 
+			 if (((*pmapPtr).count(PerambulatorHandler::PerambulatorType::PERAMBULATOR_SUMMED_INSERTION)==1)&&!done_sins) {
+		   	 bulova.reset(); bulova.start();
+                         printLaph(" * Projecting batch of insertion solutions onto LapH eigenvectors");
                          laphSinkProject(qudaResPtr, sinks_ptr, nSinks, nSinksBatch, evs_ptr, nEigs,
                                          nEigQudaBatch, &quda_inv_param, LayoutInfo::getRankLattExtents().data());
 
                          bulova.stop();
                          double addevprojtime=bulova.getTimeInSeconds();
-                         printLaph(make_str(" this batch of projections onto Laph evs took ",addevprojtime," seconds"));
+                         printLaph(make_str("   this batch of projections onto Laph evs took ",addevprojtime," seconds"));
                          evprojtime+=addevprojtime;
 
                          // rearrange data then output to file
@@ -1872,24 +1979,24 @@ void PerambulatorHandler::computePerambulatorsSS(int src_time, int tmin, int tma
                                                          quark_sink[iEv] = soln_rescale*qudaRes(iSpin, t, iEv, iSink);}
                                                  DHputPtrSummedInsertion->putData(RecordKey(iSpin+1,t,sinkBatchInds[iSink]),quark_sink);
                                                  if (print_coeffs){
-                                                         printLaph(make_strf("srcev_index = %d, spin = %d, time = %d",sinkBatchInds[iSink],iSpin+1,t));
+                                                         printLaph(make_strf("   srcev_index = %d, spin = %d, time = %d",sinkBatchInds[iSink],iSpin+1,t));
                                                          for (int n=0;n<nEigs;n++){
-                                                                 printLaph(make_strf("coef for eigenlevel %d = (%14.8f, %14.8f)",
+                                                                 printLaph(make_strf("   coef for eigenlevel %d = (%14.8f, %14.8f)",
                                                                                          n,real(quark_sink[n]),imag(quark_sink[n])));}}}}}
                          bulova.stop();
                          double otime=bulova.getTimeInSeconds();
-                         printLaph(make_str(" Output of this batch to file took ",otime," seconds\n\n"));
+                         printLaph(make_str("   Output of this batch to file took ",otime," seconds\n\n"));
                          writetime+=otime;
     			 }
-
+			 }
 			 iSinkBatch = 0;}    // batch end
-		DHputPtr->flush();
-	  if (sgHandler)	
-			DHputPtrSparseGrid->flush();
-	  if (insHandler)
-         		DHputPtrSummedInsertion->flush();
-     	  if (sginsHandler)
-         		DHputPtrSparseGridSummedInsertion->flush();
+	    if ((*pmapPtr).count(PerambulatorHandler::PerambulatorType::PERAMBULATOR_STANDARD)==1) DHputPtr->flush();
+	 if ((*pmapPtr).count(PerambulatorHandler::PerambulatorType::PERAMBULATOR_LEFT_SPARSE_GRID)==1) DHputPtrSparseGrid->flush();
+    if ((*pmapPtr).count(PerambulatorHandler::PerambulatorType::PERAMBULATOR_SUMMED_INSERTION)==1) DHputPtrSummedInsertion->flush();
+    if ((*pmapPtr).count(PerambulatorHandler::PerambulatorType::PERAMBULATOR_LEFT_INSERTION)==1) DHputPtrLeftInsertion->flush();
+    if ((*pmapPtr).count(PerambulatorHandler::PerambulatorType::PERAMBULATOR_RIGHT_INSERTION)==1) DHputPtrRightInsertion->flush();
+    if ((*pmapPtr).count(PerambulatorHandler::PerambulatorType::PERAMBULATOR_LEFT_SPARSE_GRID_RIGHT_INSERTION)==1) DHputPtrSparseGridRightInsertion->flush();
+    if ((*pmapPtr).count(PerambulatorHandler::PerambulatorType::PERAMBULATOR_LEFT_SPARSE_GRID_SUMMED_INSERTION)==1) DHputPtrSparseGridSummedInsertion->flush();
     	}}   // src_ind, src_spin loop end
 
  inv_time+=invtime;
@@ -2108,7 +2215,7 @@ const PerambulatorHandler::DataType& PerambulatorHandler::getDataSummedInsertion
                              int snk_time, int snk_spin, int src_time, int src_spin,
                              int src_eigvec_index) const
 {
- if (!insHandler){
+ if (!sinsHandler){
     errorLaph("Cannot getDataInsertion in PerambulatorHandler: no insertion specified");}
  if (!isInfoSet()){
     errorLaph("Cannot getData in PerambulatorHandler unless info is set");}
@@ -2129,7 +2236,7 @@ const PerambulatorHandler::DataType& PerambulatorHandler::getDataSparseGridSumme
                              int snk_time, int snk_spin, int src_time, int src_spin,
                              int src_eigvec_index) const
 {
- if (!sginsHandler){
+ if (!sgsinsHandler){
     errorLaph("Cannot getDataSparseGridSummedInsertion in PerambulatorHandler: no sparse grid projected insertion specified");}
  if (!isInfoSet()){
     errorLaph("Cannot getData in PerambulatorHandler unless info is set");}
@@ -2200,7 +2307,7 @@ Array<std::complex<double>> PerambulatorHandler::getFullDataSparseGrid(
 Array<std::complex<double>> PerambulatorHandler::getFullDataInsertion(
                  int snk_time, int snk_spin, int src_time, int src_spin, int nEigsUse) const
 {
- if (!insHandler){
+ if (!sinsHandler){
     errorLaph("Cannot getFullDataInsertion in PerambulatorHandler: no insertion specified");}
  if (!isInfoSet()){
     errorLaph("Cannot getData in PerambulatorHandler unless info is set");}
@@ -2226,7 +2333,7 @@ Array<std::complex<double>> PerambulatorHandler::getFullDataInsertion(
 Array<std::complex<double>> PerambulatorHandler::getFullDataSparseGridSummedInsertion(
                  int snk_time, int snk_spin, int src_time, int src_spin, int nEigsUse) const
 {
- if (!sginsHandler){
+ if (!sgsinsHandler){
     errorLaph("Cannot getFullDataSparseGridSummedInsertion in PerambulatorHandler: no sparse grid projected insertion specified");}
  if (!isInfoSet()){
     errorLaph("Cannot getData in PerambulatorHandler unless info is set");}
@@ -2239,7 +2346,7 @@ Array<std::complex<double>> PerambulatorHandler::getFullDataSparseGridSummedInse
     ||(nEigsUse<1)||(nEigsUse>nEigs)){
     errorLaph("Invalid parameters passed to getFullData in PerambulatorHandler");}
  FileKey fkey(src_time,src_spin);
- int gridSize = sginsHandler->getGrid().getNGridPoints();
+ int gridSize = sgsinsHandler->getGrid().getNGridPoints();
  Array<std::complex<double>> result(gridSize,nEigsUse);
  for (int srcev_ind=0;srcev_ind<nEigsUse;srcev_ind++){
     RecordKey rkey(snk_spin,snk_time,srcev_ind);
@@ -2287,7 +2394,7 @@ bool PerambulatorHandler::queryDataSparseGrid(int snk_time, int snk_spin, int sr
 bool PerambulatorHandler::queryDataInsertion(int snk_time, int snk_spin, int src_time, int src_spin,
                                     int src_eigvec_index) const
 {
- if (!insHandler){
+ if (!sinsHandler){
     errorLaph("Cannot queryDataInsertion in PerambulatorHandler: no insertion specified");}
  if (!isInfoSet()) return false;
  if (mode==Compute) return false;
@@ -2305,7 +2412,7 @@ bool PerambulatorHandler::queryDataInsertion(int snk_time, int snk_spin, int src
 bool PerambulatorHandler::queryDataSparseGridSummedInsertion(int snk_time, int snk_spin, int src_time, int src_spin,
                                     int src_eigvec_index) const
 {
- if (!sginsHandler){
+ if (!sgsinsHandler){
     errorLaph("Cannot queryDataSparseGridSummedInsertion in PerambulatorHandler: no sparse grid projected insertion specified");}
  if (!isInfoSet()) return false;
  if (mode==Compute) return false;
@@ -2363,7 +2470,7 @@ bool PerambulatorHandler::queryFullDataSparseGrid(int snk_time, int snk_spin,
 bool PerambulatorHandler::queryFullDataInsertion(int snk_time, int snk_spin,
                                         int src_time, int src_spin, int nEigsUse) const
 {
- if (!insHandler){
+ if (!sinsHandler){
                 errorLaph("Cannot queryFullDataInsertion in PerambulatorHandler: no insertion specified");}
  if (!isInfoSet()) return false;
  if (mode==Compute) return false;
@@ -2383,7 +2490,7 @@ bool PerambulatorHandler::queryFullDataInsertion(int snk_time, int snk_spin,
 bool PerambulatorHandler::queryFullDataSparseGridSummedInsertion(int snk_time, int snk_spin,
                                         int src_time, int src_spin, int nEigsUse) const
 {
-        if (!sginsHandler){
+        if (!sgsinsHandler){
                 errorLaph("Cannot queryFullDataSparseGrid in PerambulatorHandler: no sparse grid projected insertion specified");}
         if (!isInfoSet()) return false;
         if (mode==Compute) return false;
@@ -2394,7 +2501,7 @@ bool PerambulatorHandler::queryFullDataSparseGridSummedInsertion(int snk_time, i
                         ||(nEigsUse<1)||(nEigsUse>nEigs)){
                 return false;}
         FileKey fkey(src_time,src_spin);
-        int gridSize = sginsHandler->getGrid().getNGridPoints();
+        int gridSize = sgsinsHandler->getGrid().getNGridPoints();
         for (int srcev_ind=0;srcev_ind<nEigsUse;srcev_ind++){
                 RecordKey rkey(snk_spin,snk_time,srcev_ind);
                 if (!DHgetPtrSparseGridSummedInsertion->queryData(fkey,rkey)) return false;}
@@ -2443,14 +2550,14 @@ void PerambulatorHandler::mergeDataSparseGrid(const FileListInfo& input_files)
 
 void PerambulatorHandler::mergeDataSummedInsertion(const FileListInfo& input_files)
 {
-        if (!insHandler){
+        if (!sinsHandler){
                 errorLaph("Cannot mergeDataSummedInsertion in PerambulatorHandler: no insertion specified");}
         if (!isInfoSet()){
                 errorLaph("Cannot mergeData in PerambulatorHandler unless info is set");}
         if (mode!=Merge){
                 errorLaph("Cannot mergeData in PerambulatorHandler unless in merge mode");}
         DataGetHandlerMF<InsertionHandler,FileKey,RecordKey,DataType> DHget(
-                        *insHandler,input_files,"Laph--InsertionQuarkPeramb","PerambulatorHandlerDataFile");
+                        *sinsHandler,input_files,"Laph--InsertionQuarkPeramb","PerambulatorHandlerDataFile");
         set<FileKey> fkeys(DHget.getFileKeys());
         for (set<FileKey>::iterator it=fkeys.begin();it!=fkeys.end();++it){
                 DHputPtrSummedInsertion->open(*it);
@@ -2463,14 +2570,14 @@ void PerambulatorHandler::mergeDataSummedInsertion(const FileListInfo& input_fil
 
 void PerambulatorHandler::mergeDataSparseGridSummedInsertion(const FileListInfo& input_files)
 {
-        if (!sginsHandler){
+        if (!sgsinsHandler){
                 errorLaph("Cannot mergeDataSparseGridSummedInsertion in PerambulatorHandler: no sparse grid projected insertion specified");}
         if (!isInfoSet()){
                 errorLaph("Cannot mergeData in PerambulatorHandler unless info is set");}
         if (mode!=Merge){
                 errorLaph("Cannot mergeData in PerambulatorHandler unless in merge mode");}
         DataGetHandlerMF<SparseGridInsertionHandler,FileKey,RecordKey,DataType> DHget(
-                        *sginsHandler,input_files,"Laph--SGInsQuarkPeramb","PerambulatorHandlerSparseGridDataFile");
+                        *sgsinsHandler,input_files,"Laph--SGInsQuarkPeramb","PerambulatorHandlerSparseGridDataFile");
         set<FileKey> fkeys(DHget.getFileKeys());
         for (set<FileKey>::iterator it=fkeys.begin();it!=fkeys.end();++it){
                 DHputPtrSparseGridSummedInsertion->open(*it);
@@ -2546,15 +2653,28 @@ void PerambulatorHandler::doChecks(const std::string& logfilestub, bool verbose_
     for (uint src_spin=1;src_spin<=Nspin;++src_spin,++count){
        string logfile(logfilestub);
        logfile+=string("_")+make_string(count)+string(".checklog");
-       printLaph(make_str("Check results will be sent to ",logfile));
-       if (sgHandler) printLaph(make_strf("Check sparse grid results will be sent to %s_SG",logfile));
-       if (insHandler) printLaph(make_strf("Check insertion  results will be sent to %s_INS",logfile));
-       if (sginsHandler) printLaph(make_strf("Check sparse grid projected insertion results will be sent to ",logfile,"_SGINS"));
-       if (count%numranks==myrank){
-          doACheck(*it,src_spin,logfile,verbose_output);
-		if (sgHandler) doACheckSparseGrid(*it,src_spin,logfile+"_SG",verbose_output);
-       		if (insHandler) doACheckInsertion(*it,src_spin,logfile+"_INS",verbose_output);
-		if (sginsHandler) doACheckSparseGridSummedInsertion(*it,src_spin,logfile+"_SGINS",verbose_output);}}}
+       if ((*pmapPtr).count(PerambulatorHandler::PerambulatorType::PERAMBULATOR_STANDARD)==1) {
+		printLaph(make_str("Check STANDARD results will be sent to %s_standard",logfile));
+		if (count%numranks==myrank){doACheck(*it,src_spin,logfile+"_standard",verbose_output);}}
+       if ((*pmapPtr).count(PerambulatorHandler::PerambulatorType::PERAMBULATOR_LEFT_SPARSE_GRID)==1) {
+                printLaph(make_str("Check LEFT_SPARSE_GRID results will be sent to %s_sparse_grid",logfile));
+		 if (count%numranks==myrank){doACheckSparseGrid(*it,src_spin,logfile+"_sparse_grid",verbose_output);}} 
+       if ((*pmapPtr).count(PerambulatorHandler::PerambulatorType::PERAMBULATOR_SUMMED_INSERTION)==1) {
+                printLaph(make_str("Check SUMMED_INSERTION results will be sent to %s_summed_insertion",logfile));
+		if (count%numranks==myrank){doACheckInsertion(*it,src_spin,logfile+"_summed_insertion",verbose_output);}}
+       if ((*pmapPtr).count(PerambulatorHandler::PerambulatorType::PERAMBULATOR_LEFT_INSERTION)==1) {
+                printLaph(make_str("Check LEFT_INSERTION results will be sent to %s_left_insertion",logfile));
+		if (count%numranks==myrank){doACheckInsertion(*it,src_spin,logfile+"_left_insertion",verbose_output);}}
+       if ((*pmapPtr).count(PerambulatorHandler::PerambulatorType::PERAMBULATOR_RIGHT_INSERTION)==1) {
+                printLaph(make_str("Check RIGHT_INSERTION results will be sent to %s_right_insertion",logfile));
+		if (count%numranks==myrank){doACheckInsertion(*it,src_spin,logfile+"_right_insertion",verbose_output);}}
+       if ((*pmapPtr).count(PerambulatorHandler::PerambulatorType::PERAMBULATOR_LEFT_SPARSE_GRID_SUMMED_INSERTION)==1) {
+                printLaph(make_str("Check LEFT_SPARSE_GRID_SUMMED_INSERTION results will be sent to %s_sparse_grid_summed_insertion",logfile));
+		if (count%numranks==myrank){doACheckSparseGridSummedInsertion(*it,src_spin,logfile+"_sparse_grid_summed_insertion",verbose_output);}}
+       if ((*pmapPtr).count(PerambulatorHandler::PerambulatorType::PERAMBULATOR_LEFT_SPARSE_GRID_RIGHT_INSERTION)==1) {
+                printLaph(make_str("Check STANDARD results will be sent to %s_sparse_grid_right_insertion",logfile));
+		if (count%numranks==myrank){doACheckSparseGridSummedInsertion(*it,src_spin,logfile+"_sparse_grid_right_insertion",verbose_output);}}
+	}}
 #ifdef ARCH_PARALLEL
  comm_barrier();
 #endif
@@ -2707,7 +2827,7 @@ void PerambulatorHandler::doACheckSparseGrid(const PerambComputation& pcomp, int
 void PerambulatorHandler::doACheckInsertion(const PerambComputation& pcomp, int src_spin,
                                    const std::string& logfile, bool verbose_output)
 {
- if (!insHandler){
+ if (!sinsHandler){
                 errorLaph("Cannot doACheckInsertion in PerambulatorHandler: no insertion specified");}
  XMLHandler xmlout("InsertionPerambulatorDataCheck");
  xmlout.put_child("SourceTime",make_string(pcomp.src_time));
@@ -2776,7 +2896,7 @@ void PerambulatorHandler::doACheckInsertion(const PerambComputation& pcomp, int 
 void PerambulatorHandler::doACheckSparseGridSummedInsertion(const PerambComputation& pcomp, int src_spin,
                                    const std::string& logfile, bool verbose_output)
 {
-        if (!sginsHandler){
+        if (!sgsinsHandler){
                 errorLaph("Cannot doACheckSparseGridSummedInsertion in PerambulatorHandler: no sparse grid projected insertion specified");}
         XMLHandler xmlout("SparseGridSummedInsertionPerambulatorDataCheck");
         xmlout.put_child("SourceTime",make_string(pcomp.src_time));
@@ -2807,7 +2927,7 @@ void PerambulatorHandler::doACheckSparseGridSummedInsertion(const PerambComputat
         uint Textent = uPtr->getTimeExtent();
         uint nEigs = qSmearPtr->getNumberOfLaplacianEigenvectors();
         uint src_time=pcomp.src_time;
-        int gridSize = sginsHandler->getGrid().getNGridPoints();
+        int gridSize = sgsinsHandler->getGrid().getNGridPoints();
         int nColor = 3;
         int nTot = nColor*gridSize;
 	bool flag=true;
@@ -2864,6 +2984,8 @@ bool SparseGridHandler::checkHeader(XMLHandler& xmlin, int suffix)
  QuarkSmearingInfo qsmear_check(xmlr);
  uint numspin;
  xmlread(xmlr,"NumSpinComponents", numspin, "SparseGridHandler");
+ string type;
+ xmlread(xmlr,"PerambulatorType", type, "SparseGridHandler");
  QuarkActionInfo qaction_check(xmlr);
  RandomSparseGrid grid_check(xmlr);  
  try {
@@ -2872,6 +2994,8 @@ bool SparseGridHandler::checkHeader(XMLHandler& xmlin, int suffix)
     qsInfo.checkEqual(qsmear_check); 
     if (numspin!=Nspin){
        throw(std::invalid_argument("Perambulator checkEqual failed...NumSpinComponents mismatch"));}
+    if (type!="PERAMBULATOR_LEFT_SPARSE_GRID"){
+       throw(std::invalid_argument("Perambulator checkEqual failed...PerambulatorTypes mismatch"));}
     qInfo.checkEqual(qaction_check); 
 	grid.checkEqual(grid_check); 
  }
@@ -2890,6 +3014,7 @@ void SparseGridHandler::writeHeader(XMLHandler& xmlout,
  qInfo.output(xmltmp); xmlout.put_child(xmltmp);
  fkey.output(xmltmp); xmlout.put_child(xmltmp);
  xmlout.put_child("NumSpinComponents",make_string(Nspin));
+ xmlout.put_child("PerambulatorType","PERAMBULATOR_LEFT_SPARSE_GRID");
  grid.output(xmltmp); xmlout.put_child(xmltmp); 
 }
 
@@ -2905,6 +3030,8 @@ bool InsertionHandler::checkHeader(XMLHandler& xmlin, int suffix)
  QuarkSmearingInfo qsmear_check(xmlr);
  uint numspin;
  xmlread(xmlr,"NumSpinComponents", numspin, "InsertionHandler");
+ string type;
+ xmlread(xmlr,"PerambulatorHandler", type, "InsertionHandler");
  QuarkActionInfo qaction_check(xmlr);
  InsertionInfo insertion_check(xmlr);  
  try {
@@ -2913,6 +3040,8 @@ bool InsertionHandler::checkHeader(XMLHandler& xmlin, int suffix)
     qsInfo.checkEqual(qsmear_check); 
     if (numspin!=Nspin){
        throw(std::invalid_argument("Perambulator checkEqual failed...NumSpinComponents mismatch"));}
+    if (type!=PerambulatorHandler::toString(ptype)){
+       throw(std::invalid_argument("Perambulator checkEqual failed...PerambulatorTypes mismatch"));}
     qInfo.checkEqual(qaction_check); 
 	 insInfo.checkEqual(insertion_check); 
  }
@@ -2931,6 +3060,7 @@ void InsertionHandler::writeHeader(XMLHandler& xmlout,
  qInfo.output(xmltmp); xmlout.put_child(xmltmp);
  fkey.output(xmltmp); xmlout.put_child(xmltmp);
  xmlout.put_child("NumSpinComponents",make_string(Nspin));
+ xmlout.put_child("PerambulatorType",PerambulatorHandler::toString(ptype));
  insInfo.output(xmltmp); xmlout.put_child(xmltmp); 
 }
 
@@ -2946,6 +3076,8 @@ bool SparseGridInsertionHandler::checkHeader(XMLHandler& xmlin, int suffix)
  QuarkSmearingInfo qsmear_check(xmlr);
  uint numspin;
  xmlread(xmlr,"NumSpinComponents", numspin, "SparseGridInsertionHandler");
+ string type;
+ xmlread(xmlr,"PerambulatorType", type, "SparseGridInsertionHandler");
  QuarkActionInfo qaction_check(xmlr);
  RandomSparseGrid grid_check(xmlr); 
  InsertionInfo insertion_check(xmlr);  
@@ -2955,6 +3087,8 @@ bool SparseGridInsertionHandler::checkHeader(XMLHandler& xmlin, int suffix)
     qsInfo.checkEqual(qsmear_check); 
     if (numspin!=Nspin){
        throw(std::invalid_argument("Perambulator checkEqual failed...NumSpinComponents mismatch"));}
+    if (type!=PerambulatorHandler::toString(ptype)){
+        throw(std::invalid_argument("Perambulator checkEqual failed...PerambulatorTypes mismatch"));}
     qInfo.checkEqual(qaction_check);
     grid.checkEqual(grid_check);  
 	 insInfo.checkEqual(insertion_check); 
@@ -2974,6 +3108,7 @@ void SparseGridInsertionHandler::writeHeader(XMLHandler& xmlout,
  qInfo.output(xmltmp); xmlout.put_child(xmltmp);
  fkey.output(xmltmp); xmlout.put_child(xmltmp);
  xmlout.put_child("NumSpinComponents",make_string(Nspin));
+ xmlout.put_child("PerambulatorType",PerambulatorHandler::toString(ptype));
  grid.output(xmltmp); xmlout.put_child(xmltmp);
  insInfo.output(xmltmp); xmlout.put_child(xmltmp); 
 }
@@ -2983,20 +3118,20 @@ void SparseGridInsertionHandler::writeHeader(XMLHandler& xmlout,
 
 void PerambulatorHandler::applyInsertion (LattField& outfield, const LattField& infield)
 {
- if (insHandler!=nullptr){
+ if (sinsHandler!=nullptr){
         const std::vector<LattField>& gauge_field=gaugeHandler->getData();
-	std::string insert_info = (insHandler->getInsertion()).getInsertionName();
+	std::string insert_info = (sinsHandler->getInsertion()).getInsertionName();
 	if(insert_info=="WilsonCloverTwist"){
 	}else if (insert_info=="IsospinMassSplitting"){
             LaphEnv::applyIsospinMassSplitting(outfield, infield);
         }else {
 	    printLaph(make_strf("The Name provided in InsertionInfo: '%s' was not yet implemented.",insert_info));
             errorLaph("The Name provided in InsertionInfo was not yet implemented in perambulator_handler.");}
-  }else if (sginsHandler!=nullptr){
+  }else if (sgsinsHandler!=nullptr){
 	const std::vector<LattField>& gauge_field=gaugeHandler->getData();
-        std::string insert_info = (sginsHandler->getInsertion()).getInsertionName();
+        std::string insert_info = (sgsinsHandler->getInsertion()).getInsertionName();
 	if(insert_info=="WilsonCloverTwist"){
-            LaphEnv::applyWilsonCloverTwist(outfield, infield, gauge_field, *uPtr, *qactionPtr, insHandler->getInsertion());
+            LaphEnv::applyWilsonCloverTwist(outfield, infield, gauge_field, *uPtr, *qactionPtr, sinsHandler->getInsertion());
         }else if (insert_info=="IsospinMassSplitting"){
             LaphEnv::applyIsospinMassSplitting(outfield, infield);
         }else{

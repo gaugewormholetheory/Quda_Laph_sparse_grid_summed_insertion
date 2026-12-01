@@ -284,19 +284,22 @@ class PerambulatorHandler {
 	 const GluonSmearingInfo *gSmearPtr = nullptr;
 	 const QuarkSmearingInfo *qSmearPtr = nullptr;
 	 const QuarkActionInfo *qactionPtr =nullptr;
-    const FileListInfo *fPtr = nullptr;
-    const FileListInfo *fPtrSparseGrid = nullptr;
-    const FileListInfo *fPtrSummedInsertion = nullptr;
-    const FileListInfo *fPtrLeftInsertion = nullptr;
-    const FileListInfo *fPtrRightInsertion = nullptr;
-    const FileListInfo *fPtrSparseGridRightInsertion = nullptr;
-    const FileListInfo *fPtrSparseGridSummedInsertion = nullptr;
+    	 const FileListInfo *fPtr = nullptr;
+    	 const FileListInfo *fPtrSparseGrid = nullptr;
+    	 const FileListInfo *fPtrSummedInsertion = nullptr;
+    	 const FileListInfo *fPtrLeftInsertion = nullptr;
+    	 const FileListInfo *fPtrRightInsertion = nullptr;
+    	 const FileListInfo *fPtrSparseGridRightInsertion = nullptr;
+    	 const FileListInfo *fPtrSparseGridSummedInsertion = nullptr;
 	 const InverterInfo *invertPtr = nullptr;
 	 SparseGridHandler *sgHandler = nullptr;
-    InsertionHandler *insHandler = nullptr;
-    SparseGridInsertionHandler *sginsHandler = nullptr;	 
+    	 InsertionHandler *sinsHandler = nullptr;
+	 InsertionHandler *linsHandler = nullptr;
+	 InsertionHandler *rinsHandler = nullptr;
+    	 SparseGridInsertionHandler *sgsinsHandler = nullptr;
+	 SparseGridInsertionHandler *sgrinsHandler = nullptr;
 	 uint Nspin;
-    std::map<PerambulatorType, FileListInfo> *pmapPtr = nullptr;
+    	 std::map<PerambulatorType, FileListInfo> *pmapPtr = nullptr;
 	 Mode mode;
 	 void* preconditioner = nullptr;
 
@@ -644,8 +647,8 @@ class PerambulatorHandler {
                                double& evproj_time, double& write_time);
 
    void computePerambulatorsSS(int src_time, int tmin, int tmax, const std::set<int>& src_evindices,
-                               const std::vector<void*>& evList, bool print_coeffs,
-                               bool extra_soln_check, bool report_gflops, 
+                               const std::vector<void*>& evList, const std::vector<void*>& evList_scaled,
+			       bool print_coeffs, bool extra_soln_check, bool report_gflops, 
                                double& makesrc_time, double& inv_time, double& ins_time,
                                double& evproj_time, double& write_time);
 
@@ -701,8 +704,8 @@ class SparseGridHandler {
 	const QuarkSmearingInfo &qsInfo;
 	const QuarkActionInfo &qInfo;
 	const RandomSparseGrid &grid; 
-   int Nspin; 	
-	
+   	int Nspin;
+
 	public:
 	
 	SparseGridHandler(const GaugeConfigurationInfo& _gInfo, const GluonSmearingInfo& _gsInfo, 
@@ -730,14 +733,16 @@ class InsertionHandler {
 	const QuarkSmearingInfo &qsInfo;
 	const QuarkActionInfo &qInfo;
 	const InsertionInfo &insInfo; 
-   int Nspin; 	
-	
+   	int Nspin; 	
+	const PerambulatorHandler::PerambulatorType ptype;
+
 	public:
 	
 	InsertionHandler(const GaugeConfigurationInfo& _gInfo, const GluonSmearingInfo& _gsInfo, 
 			const QuarkSmearingInfo& _qsInfo, const QuarkActionInfo& _qInfo, 
-			const InsertionInfo& _insInfo, int _Nspin) : gInfo(_gInfo), gsInfo(_gsInfo), qsInfo(_qsInfo),
-	qInfo(_qInfo), insInfo(_insInfo), Nspin(_Nspin) {} 
+			const InsertionInfo& _insInfo, int _Nspin, PerambulatorHandler::PerambulatorType _ptype) : 
+		gInfo(_gInfo), gsInfo(_gsInfo), qsInfo(_qsInfo),
+		qInfo(_qInfo), insInfo(_insInfo), Nspin(_Nspin), ptype(_ptype) {} 
 
 	bool checkHeader(XMLHandler& xmlr, int suffix);
 	void writeHeader(XMLHandler& xmlout, 
@@ -759,16 +764,18 @@ class SparseGridInsertionHandler {
 	const GluonSmearingInfo &gsInfo;
 	const QuarkSmearingInfo &qsInfo;
 	const QuarkActionInfo &qInfo;
-   const RandomSparseGrid &grid;
+   	const RandomSparseGrid &grid;
 	const InsertionInfo &insInfo; 
-   int Nspin; 	
+   	int Nspin;
+	const PerambulatorHandler::PerambulatorType ptype;	
 	
 	public:
 	
 	SparseGridInsertionHandler(const GaugeConfigurationInfo& _gInfo, const GluonSmearingInfo& _gsInfo, 
 			const QuarkSmearingInfo& _qsInfo, const QuarkActionInfo& _qInfo, 
-			const RandomSparseGrid& _grid, const InsertionInfo& _insInfo, int _Nspin) : gInfo(_gInfo), gsInfo(_gsInfo), qsInfo(_qsInfo),
-	qInfo(_qInfo), grid(_grid), insInfo(_insInfo), Nspin(_Nspin) {} 
+			const RandomSparseGrid& _grid, const InsertionInfo& _insInfo, int _Nspin, PerambulatorHandler::PerambulatorType _ptype) : 
+		gInfo(_gInfo), gsInfo(_gsInfo), qsInfo(_qsInfo),
+		qInfo(_qInfo), grid(_grid), insInfo(_insInfo), Nspin(_Nspin), ptype(_ptype) {} 
 
 	bool checkHeader(XMLHandler& xmlr, int suffix);
 	void writeHeader(XMLHandler& xmlout, 
